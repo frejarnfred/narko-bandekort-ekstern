@@ -108,12 +108,17 @@ function visInfo(){
   <div class="noegletal"><div><b>${f.antal_grupperinger}</b><small>grupperinger omtalt i regionen</small></div>
   <div><b>${r?fmt(r.median):'–'}</b><small>${s}, median af anlæggene (mg)</small></div></div>
   ${r?`<div class="felt-titel" style="margin-top:6px">Spredning: ${s}</div>
-  <div class="spred" aria-hidden="true"><div class="akse"></div><div class="med" style="left:${pos(r.median)}%" title="Median ${fmt(r.median)}"></div>
-   ${liste.map(a=>`<div class="p" style="left:${pos(val(a.anlaeg_id,s))}%" title="${a.navn}: ${fmt(val(a.anlaeg_id,s))}" data-anlaeg="${a.anlaeg_id}"></div>`).join('')}</div>
+  ${(()=>{ // numre over prikkerne; tætte numre lægges i flere rækker så de ikke overlapper
+   const rk=[];const lab=liste.map((a,i)=>{const x=pos(val(a.anlaeg_id,s));let r=0;while(rk[r]!=null&&Math.abs(rk[r]-x)<7)r++;rk[r]=x;return{a,i,x,r}});
+   const rows=Math.max(1,rk.length);
+   return `<div class="spred" aria-hidden="true" style="height:${30+rows*16}px"><div class="akse" style="top:${14+rows*16}px"></div>
+   <div class="med" style="left:${pos(r.median)}%;top:${6+rows*16}px" title="Median ${fmt(r.median)}"></div>
+   ${lab.map(o=>`<div class="nr" style="left:${o.x}%;top:${(rows-1-o.r)*16}px" data-anlaeg="${o.a.anlaeg_id}">${o.i+1}</div>`).join('')}
+   ${lab.map(o=>`<div class="p" style="left:${o.x}%;top:${9+rows*16}px" title="${o.i+1}. ${o.a.navn}: ${fmt(val(o.a.anlaeg_id,s))}" data-anlaeg="${o.a.anlaeg_id}"></div>`).join('')}</div>`})()}
   <div class="spred-akse"><span style="left:0">${fmt(r.min)}</span><span style="right:0">${fmt(r.max)}</span></div>
   <div class="enhed" style="margin-top:2px">Lodret streg = median (${fmt(r.median)})</div>
   <div class="enhed">${ENHED}</div>`:''}
-  <ul class="liste">${liste.map(a=>`<li data-anlaeg="${a.anlaeg_id}"><span>${a.navn}</span><strong>${fmt(val(a.anlaeg_id,s))}</strong></li>`).join('')}</ul>
+  <ul class="liste">${liste.map((a,i)=>`<li data-anlaeg="${a.anlaeg_id}"><span><b class="nrl">${i+1}</b>${a.navn}</span><strong>${fmt(val(a.anlaeg_id,s))}</strong></li>`).join('')}</ul>
   <p class="fodnote">Antallet af grupperinger og spildevandsmålingerne er indsamlet uafhængigt af hinanden og kan ikke sammenholdes.</p>
   `;
  }

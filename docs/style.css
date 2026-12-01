@@ -67,6 +67,9 @@ label.kontakt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:1
 .rydt{background:none;border:0;color:var(--rod);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 
 /* Spredning i region */
+.spred .nr{position:absolute;width:16px;height:14px;margin-left:-8px;font-size:10px;font-weight:600;line-height:14px;text-align:center;border-radius:3px;background:var(--r100);color:var(--sort);cursor:pointer}
+.nrl{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-right:8px;font-size:11px;text-align:center;border-radius:4px;background:var(--r100)}
+.liste li.valgt .nrl,.spred .nr.valgt{background:var(--rod);color:#fff}
 .spred{position:relative;height:30px;margin:8px 0 2px}
 .spred .akse{position:absolute;top:14px;left:0;right:0;height:2px;background:var(--linje)}
 .spred .p{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--sort);border:2px solid #fff;box-shadow:0 0 0 1px #BDBDBD;cursor:pointer}
