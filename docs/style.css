@@ -90,8 +90,8 @@ label.kontakt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:1
 .legende .trin div{flex:1;text-align:center}
 .legende .trin i{display:block;height:10px;border-radius:2px}
 .legende .trin small{color:var(--graa);font-size:10px}
-.legende .sw{display:flex;align-items:center;gap:6px;margin-top:10px}
-.legende .sw i{display:inline-block;border-radius:50%;background:var(--sort);border:1.5px solid #fff;box-shadow:0 0 0 1px #BDBDBD}
+.legende .sw{display:flex;align-items:center;gap:6px;margin:8px 0 4px}
+.legende .sw i{flex:none;display:inline-block;border-radius:50%;background:var(--sort);border:1.5px solid #fff;box-shadow:0 0 0 1px #BDBDBD}
 .legende [hidden]{display:none}
 
 #tabel-vis{position:absolute;inset:0;overflow:auto;padding:16px}
@@ -121,6 +121,7 @@ dialog p{margin:0 0 10px}
  .legende{left:6px;bottom:6px;padding:6px 8px;max-width:170px;font-size:11px}
  .legende h4{font-size:11px;margin-bottom:4px}
  .legende .trin small{font-size:9px}
+ .legende .forkl{display:none!important}
  .hint{bottom:auto;top:auto;display:none}
  .skuffe{top:auto;left:0;width:auto;max-width:none;max-height:62%;border-left:0;border-top:1px solid var(--linje);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);transform:translateY(105%)}
 }

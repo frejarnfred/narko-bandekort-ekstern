@@ -155,6 +155,16 @@ for f in geo['features']:
     f['properties'] = dict(region_id=kode, navn=name, antal_grupperinger=counts[name], trin=trin(counts[name]))
 geo['intervaller'] = intervaller
 
+# Bornholm udelades fra kortet (aftalt med Frej 1/12-2026): ingen målinger og ingen omtalte grupperinger derfra,
+# og øen trækker fokus fra resten af landet. Polygondele med centrum øst for 14,5° fjernes; tallene ændres ikke.
+BORNHOLM_LON = 14.5
+for f in geo['features']:
+    g = f['geometry']
+    dele = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
+    behold = [d for d in dele if sum(p[0] for p in d[0]) / len(d[0]) < BORNHOLM_LON]
+    if len(behold) != len(dele):
+        f['geometry'] = {'type': 'MultiPolygon', 'coordinates': behold}
+
 def dump(name, obj):
     with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
         json.dump(obj, fh, ensure_ascii=False, separators=(',', ':'))

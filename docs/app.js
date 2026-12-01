@@ -40,7 +40,7 @@ const mobil=()=>window.innerWidth<=760;
 const aaben=()=>$('skuffe').classList.contains('aaben');
 const pad=()=>{const vt=document.querySelector('.vaerktoej');const t=(vt?vt.offsetTop+vt.offsetHeight:60)+12;if(!aaben())return{paddingTopLeft:[16,t],paddingBottomRight:[16,16]};
  return mobil()?{paddingTopLeft:[16,t],paddingBottomRight:[16,$('skuffe').offsetHeight+16]}:{paddingTopLeft:[16,t],paddingBottomRight:[$('skuffe').offsetWidth+24,16]}};
-const zoomTil=b=>map.flyToBounds(b,Object.assign({duration:.5,maxZoom:9},pad()));
+const zoomTil=b=>map.flyToBounds(b,Object.assign({duration:.5,maxZoom:10},pad()));
 // Zoomgrænse for en region uden fjerntliggende øer (Bornholm), så hovedområdet fylder skærmen
 const regGraense=rid=>{const f=geo.features.find(x=>x.properties.region_id===rid);const g=f.geometry;
  const dele=g.type==='Polygon'?[g.coordinates]:g.coordinates;const b=L.latLngBounds([]);
@@ -52,14 +52,15 @@ tilpas(); let rt;new ResizeObserver(()=>{map.invalidateSize();clearTimeout(rt);r
 const sw=L.layerGroup().addTo(map);
 let skala={min:0,max:1};
 const smal=()=>$('map').clientWidth<520;
-const rad=v=>(smal()?3:4)+(smal()?7:11)*Math.sqrt(v/skala.max);
+// Radius følger værdien lineært fra laveste til højeste anlæg for det valgte stof, så forskellene træder tydeligt frem
+const rad=v=>{const lo=smal()?3:4,hi=smal()?15:24,sp=skala.max-skala.min;return sp>0?lo+(hi-lo)*(v-skala.min)/sp:(lo+hi)/2};
 function tegn(){
  sw.clearLayers();const s=sel.value;const vals=anl.map(a=>val(a.anlaeg_id,s)).filter(v=>v!=null);
  skala={min:Math.min(...vals),max:Math.max(...vals)};
  let top=null;
  anl.forEach(a=>{const v=val(a.anlaeg_id,s);if(v==null)return;
   const er=valgt&&valgt.type==='anlaeg'&&valgt.id===a.anlaeg_id;
-  const c=L.circleMarker([a.visning_lat,a.visning_lon],{pane:'sw',radius:rad(v),color:'#fff',weight:er?3:1.5,fillColor:er?'#901A1E':'#1D1D1D',fillOpacity:er?1:.8});
+  const c=L.circleMarker([a.visning_lat,a.visning_lon],{pane:'sw',radius:rad(v),color:'#fff',weight:er?3:1.5,fillColor:er?'#901A1E':'#1D1D1D',fillOpacity:er?1:.75});
   c.bindTooltip(`${a.navn}<br><b>${fmt(v)}</b> mg`,{direction:'top'});
   c.on('click',e=>{L.DomEvent.stopPropagation(e);vaelg('anlaeg',a.anlaeg_id)});sw.addLayer(c);if(er)top=c});
  if(top)top.bringToFront();
@@ -73,8 +74,8 @@ function legende(){
   <div><i style="background:${NUL};outline:1px solid #E3E3E3"></i><small>0</small></div>`+
   iv.map((x,i)=>`<div><i style="background:${FARVER[i]}"></i><small>${x[0]}–${x[1]}</small></div>`).join('')+`</div></div>
  <div ${$('lag-sw').checked?'':'hidden'}><h4 style="margin-top:10px">${sel.value} i spildevand</h4>
-  <div class="sw"><i style="width:${2*rad(skala.min)}px;height:${2*rad(skala.min)}px"></i>${fmt(skala.min)}
-  <i style="width:${2*rad(skala.max)}px;height:${2*rad(skala.max)}px;margin-left:8px"></i>${fmt(skala.max)}</div>
+  <div class="sw">${[skala.min,(skala.min+skala.max)/2,skala.max].map((v,i)=>`<i style="width:${2*rad(v)}px;height:${2*rad(v)}px;${i?'margin-left:8px':''}"></i>${fmt(v)}`).join('')}</div>
+  <small class="forkl" style="color:#666;display:block">Størrelsen går fra laveste til højeste anlæg</small>
   <small style="color:#666">${ENHED}</small></div>`;
 }
 
@@ -143,6 +144,7 @@ $('om-tekst').innerHTML=`<p>${T('spildevand_forklaring')}</p><p>${T('grupperinge
  <h3 style="font-size:18px;margin-top:14px">Kilder</h3>
  <p>Christian Lindholst, Charlotte Uggerhøj Andersen og Lambert Kristiansen Sørensen, <em>National kortlægning af rusmidler i spildevand fra danske byer</em> (Institut for Retsmedicin, Aarhus Universitet, 2025); Christian Lindholst m.fl., samme titel (2026).</p>
  <p>Grupperinger: Det Kriminologiske Observatoriums kodning af nyhedsdækning.</p>
+ <p>Bornholm er ikke vist på kortet, da der hverken er spildevandsmålinger eller omtalte grupperinger derfra. Øen indgår fortsat i Region Hovedstaden.</p>
  <p class="fodnote">Datadato: ${ver.datadato}. Version: ${ver.kodningsversion}.</p>`;
 $('om-knap').onclick=()=>$('om').showModal();
 
