@@ -89,6 +89,16 @@ function vaelg(type,id){
 $('skuffe-luk').onclick=()=>vaelg(null,null);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&valgt)vaelg(null,null)});
 
+// Spredningsakse med numre over prikkerne; tætte numre lægges i flere rækker, så de ikke overlapper
+function spred(liste,r,s,valgtId){
+ const span=(r.max-r.min)||1,pos=v=>(v-r.min)/span*100;
+ const rk=[];const lab=liste.map((a,i)=>{const x=pos(val(a.anlaeg_id,s));let k=0;while(rk[k]!=null&&Math.abs(rk[k]-x)<7)k++;rk[k]=x;return{a,i,x,k}});
+ const rows=Math.max(1,rk.length),v=o=>o.a.anlaeg_id===valgtId?' valgt':'';
+ return `<div class="spred" aria-hidden="true" style="height:${30+rows*16}px"><div class="akse" style="top:${14+rows*16}px"></div>
+ <div class="med" style="left:${pos(r.median)}%;top:${6+rows*16}px" title="Median ${fmt(r.median)}"></div>
+ ${lab.map(o=>`<div class="nr${v(o)}" style="left:${o.x}%;top:${(rows-1-o.k)*16}px" data-anlaeg="${o.a.anlaeg_id}">${o.i+1}</div>`).join('')}
+ ${lab.map(o=>`<div class="p${v(o)}" style="left:${o.x}%;top:${9+rows*16}px" title="${o.i+1}. ${o.a.navn}: ${fmt(val(o.a.anlaeg_id,s))}" data-anlaeg="${o.a.anlaeg_id}"></div>`).join('')}</div>`;
+}
 function visInfo(){
  const s=sel.value,box=$('info');
  if(!valgt){box.innerHTML='';return}
@@ -99,6 +109,9 @@ function visInfo(){
   <dl><dt>Placering i regionen</dt><dd>nr. ${p.rang??'–'} af ${p.antal_i_region??'–'}</dd>
   ${(()=>{const v=val(a.anlaeg_id,s);const alle=anl.map(x=>val(x.anlaeg_id,s)).filter(x=>x!=null);return v==null?'':`<dt>Placering i landet</dt><dd>nr. ${alle.filter(x=>x>v).length+1} af ${alle.length}</dd>`})()}
   </dl>
+  ${(()=>{const r=rtal.find(x=>x.region_id===a.region_id&&x.stof===s);if(!r)return'';const liste=anl.filter(x=>x.region_id===a.region_id&&val(x.anlaeg_id,s)!=null).sort((x,y)=>val(y.anlaeg_id,s)-val(x.anlaeg_id,s));
+   return `<div class="felt-titel" style="margin-top:14px">Spredning i Region ${regNavn[a.region_id]}: ${s}</div>${spred(liste,r,s,a.anlaeg_id)}
+   <div class="spred-akse"><span style="left:0">${fmt(r.min)}</span><span style="right:0">${fmt(r.max)}</span></div><div class="enhed">Lodret streg = median (${fmt(r.median)}). Rød = dette anlæg.</div>`})()}
   <div class="felt-titel" style="margin-top:14px">Top 3 stoffer målt i anlægget</div>
   <ul class="liste top3">${maal.filter(m=>m.anlaeg_id===a.anlaeg_id&&m.vaerdi!=null).sort((x,y)=>y.vaerdi-x.vaerdi).slice(0,3).map((m,i)=>`<li data-stof="${m.stof}"><span><b class="nrl">${i+1}</b>${m.stof}</span><strong>${fmt(m.vaerdi)}</strong></li>`).join('')}</ul>
   <div class="enhed">${ENHED}</div>
@@ -112,13 +125,7 @@ function visInfo(){
   <div class="noegletal"><div><b>${f.antal_grupperinger}</b><small>grupperinger omtalt i regionen</small></div>
   <div><b>${r?fmt(r.median):'–'}</b><small>${s}, median af anlæggene (mg)</small></div></div>
   ${r?`<div class="felt-titel" style="margin-top:6px">Spredning: ${s}</div>
-  ${(()=>{ // numre over prikkerne; tætte numre lægges i flere rækker så de ikke overlapper
-   const rk=[];const lab=liste.map((a,i)=>{const x=pos(val(a.anlaeg_id,s));let r=0;while(rk[r]!=null&&Math.abs(rk[r]-x)<7)r++;rk[r]=x;return{a,i,x,r}});
-   const rows=Math.max(1,rk.length);
-   return `<div class="spred" aria-hidden="true" style="height:${30+rows*16}px"><div class="akse" style="top:${14+rows*16}px"></div>
-   <div class="med" style="left:${pos(r.median)}%;top:${6+rows*16}px" title="Median ${fmt(r.median)}"></div>
-   ${lab.map(o=>`<div class="nr" style="left:${o.x}%;top:${(rows-1-o.r)*16}px" data-anlaeg="${o.a.anlaeg_id}">${o.i+1}</div>`).join('')}
-   ${lab.map(o=>`<div class="p" style="left:${o.x}%;top:${9+rows*16}px" title="${o.i+1}. ${o.a.navn}: ${fmt(val(o.a.anlaeg_id,s))}" data-anlaeg="${o.a.anlaeg_id}"></div>`).join('')}</div>`})()}
+  ${spred(liste,r,s,null)}
   <div class="spred-akse"><span style="left:0">${fmt(r.min)}</span><span style="right:0">${fmt(r.max)}</span></div>
   <div class="enhed" style="margin-top:2px">Lodret streg = median (${fmt(r.median)})</div>
   <div class="enhed">${ENHED}</div>`:''}
