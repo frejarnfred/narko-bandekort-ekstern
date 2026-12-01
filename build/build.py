@@ -41,7 +41,8 @@ PLANTS = {
  'Århus V':('a29','Aarhus V','Åby Renseanlæg','Midtjylland'),
 }
 # Visningsplacering (F1.5): Lynetten Nordre ved Trekroner-fortet (til godkendelse)
-DISPLAY = {'a10': (55.6919, 12.6264)}
+# Lynetten Nordre og Søndre har samme koordinat i Excel; Søndre vises ved Trekroner-fortet (kun visning)
+DISPLAY = {'a11': (55.6919, 12.6264)}
 
 # By -> region (til godkendelse); nøgler er normaliserede, små bogstaver
 CITY_REGION = {}
