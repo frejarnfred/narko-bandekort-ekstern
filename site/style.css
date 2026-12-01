@@ -8,7 +8,6 @@ h1,h2,h3{font-family:'EB Garamond',Georgia,serif;font-weight:400}
 header{padding:16px 24px;border-bottom:4px solid var(--rod)}
 .logo{border:1px dashed var(--graa);display:inline-block;padding:2px 8px;font-size:13px;color:var(--graa);margin-bottom:6px}
 h1{margin:0;font-size:32px}
-.udkast{background:var(--r100);border-left:4px solid var(--rod);padding:8px 24px;font-size:14px}
 main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px 24px}
 .panel{display:flex;flex-direction:column;gap:12px}
 label,legend{font-weight:600;font-size:14px}

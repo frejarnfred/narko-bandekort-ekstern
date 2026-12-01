@@ -1,6 +1,14 @@
 [
-{"noegle":"fortolkning","tekst":"Tallene gælder hele oplandet til et renseanlæg og siger intet om, hvem der har brugt eller været i besiddelse af stoffet. Spildevandsmålingerne og antallet af grupperinger er indsamlet uafhængigt af hinanden og kan ikke sammenholdes."},
-{"noegle":"spildevand_forklaring","tekst":"Tallene viser medianværdien af stofmængden i spildevandet, angivet som mg pr. 1.000 personer pr. døgn. Spildevandsmålingerne repræsenterer oplandene til de inkluderede renseanlæg og er ikke nødvendigvis dækkende for hele regionen."},
-{"noegle":"grupperinger_forklaring","tekst":"Farven viser, hvor mange forskellige grupperinger der er omtalt i nyhedsmedier i regionen. Tallet siger intet om, hvor aktive grupperingerne er, og afhænger blandt andet af politiets efterforskning, retssager og lokale mediers prioriteringer."},
-{"noegle":"UDKAST","tekst":"UDKAST: tekster og tal er ikke godkendt og må ikke publiceres, før de er gennemgået."}
+{
+"noegle": "fortolkning",
+"tekst": "Tallene gælder hele oplandet til et renseanlæg og siger intet om, hvem der har brugt eller været i besiddelse af stoffet. Spildevandsmålingerne og antallet af grupperinger er indsamlet uafhængigt af hinanden og kan ikke sammenholdes."
+},
+{
+"noegle": "spildevand_forklaring",
+"tekst": "Tallene viser medianværdien af stofmængden i spildevandet, angivet som mg pr. 1.000 personer pr. døgn. Spildevandsmålingerne repræsenterer oplandene til de inkluderede renseanlæg og er ikke nødvendigvis dækkende for hele regionen."
+},
+{
+"noegle": "grupperinger_forklaring",
+"tekst": "Farven viser, hvor mange forskellige grupperinger der er omtalt i nyhedsmedier i regionen. Tallet siger intet om, hvor aktive grupperingerne er, og afhænger blandt andet af politiets efterforskning, retssager og lokale mediers prioriteringer."
+}
 ]

@@ -6,7 +6,6 @@ const FARVER=['#F4E9EA','#EDCFD4','#C73028','#A5000C','#5E0F13'], NUL='#E4E4E4';
 const fmt=n=>n.toLocaleString('da-DK',{maximumFractionDigits:2});
 const stoffer=[...new Set(maal.map(m=>m.stof))].sort((a,b)=>a.localeCompare(b,'da'));
 const sel=document.getElementById('stof'); stoffer.forEach(s=>sel.add(new Option(s,s))); sel.value='Kokain';
-document.getElementById('udkast').textContent=T('UDKAST');
 document.getElementById('fortolkning').textContent=T('fortolkning');
 document.getElementById('forklaring').textContent=T('spildevand_forklaring')+' '+T('grupperinger_forklaring');
 const regNavn={};geo.features.forEach(f=>regNavn[f.properties.region_id]=f.properties.navn);
