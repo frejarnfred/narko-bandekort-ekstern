@@ -41,9 +41,15 @@ label.kontakt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:1
 .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500;margin:0;background:var(--sort);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;opacity:.85;pointer-events:none;transition:opacity .3s;white-space:nowrap}
 .hint.skjult{opacity:0}
 
+.regioner{display:flex;gap:6px;flex-wrap:wrap}
+.regioner button{border:1px solid var(--linje);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.regioner button:hover{border-color:var(--rod);color:var(--rod)}
+.regioner button[aria-pressed=true]{background:var(--rod);border-color:var(--rod);color:#fff}
+
 /* Datapanel (skuffe) */
 .skuffe{position:absolute;top:0;right:0;bottom:0;width:360px;max-width:92%;z-index:700;background:#fff;border-left:1px solid var(--linje);box-shadow:-6px 0 24px rgba(0,0,0,.08);overflow:auto;padding:18px 20px 20px;transform:translateX(105%);transition:transform .25s ease;visibility:hidden}
 .skuffe.aaben{transform:none;visibility:visible}
+@media(min-width:761px){.app.valgt .vaerktoej{max-width:calc(100% - 396px)}}
 .skuffe .luk{position:sticky;top:0;float:right;background:#fff;border-radius:50%;width:30px;height:30px}
 
 #info h3{font-size:26px;line-height:1.15;padding-right:30px}
@@ -109,6 +115,8 @@ dialog p{margin:0 0 10px}
  .vaerktoej{top:8px;left:8px;right:8px;gap:10px;padding:6px 10px}
  .vaerktoej select{flex:1 1 calc(100% - 60px);min-width:0}
  .leaflet-control-zoom{display:none}
+ .regioner{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+ .regioner button{flex:none}
  .app.valgt .legende{display:none}
  .legende{left:6px;bottom:6px;padding:6px 8px;max-width:170px;font-size:11px}
  .legende h4{font-size:11px;margin-bottom:4px}

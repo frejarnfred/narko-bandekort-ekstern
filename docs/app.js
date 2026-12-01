@@ -1,6 +1,7 @@
 (async()=>{
 const $=id=>document.getElementById(id);
-const J=u=>fetch(u).then(r=>r.json());
+const VER=(document.querySelector('meta[name=version]')||{}).content||'';
+const J=u=>fetch(u+'?v='+VER).then(r=>r.json());
 const [geo,anl,maal,rtal,plac,tekst,ver]=await Promise.all(['regioner.geojson','anlaeg.json','maalinger.json','regionstal.json','anlaegsplacering.json','tekster.json','version.json'].map(f=>J('data/'+f)));
 const T=k=>(tekst.find(t=>t.noegle===k)||{}).tekst||'';
 
@@ -37,9 +38,14 @@ const hm=L.geoJSON(geo,{pane:'hm',style:hmStil,onEachFeature:(f,l)=>{regLag[f.pr
  l.on('mouseout',()=>hm.resetStyle(l));}}).addTo(map);
 const mobil=()=>window.innerWidth<=760;
 const aaben=()=>$('skuffe').classList.contains('aaben');
-const pad=()=>{const t=mobil()?60:70;if(!aaben())return{paddingTopLeft:[16,t],paddingBottomRight:[16,16]};
+const pad=()=>{const vt=document.querySelector('.vaerktoej');const t=(vt?vt.offsetTop+vt.offsetHeight:60)+12;if(!aaben())return{paddingTopLeft:[16,t],paddingBottomRight:[16,16]};
  return mobil()?{paddingTopLeft:[16,t],paddingBottomRight:[16,$('skuffe').offsetHeight+16]}:{paddingTopLeft:[16,t],paddingBottomRight:[$('skuffe').offsetWidth+24,16]}};
-const zoomTil=b=>map.flyToBounds(b,Object.assign({duration:.5,maxZoom:8.25},pad()));
+const zoomTil=b=>map.flyToBounds(b,Object.assign({duration:.5,maxZoom:9},pad()));
+// Zoomgrænse for en region uden fjerntliggende øer (Bornholm), så hovedområdet fylder skærmen
+const regGraense=rid=>{const f=geo.features.find(x=>x.properties.region_id===rid);const g=f.geometry;
+ const dele=g.type==='Polygon'?[g.coordinates]:g.coordinates;const b=L.latLngBounds([]);
+ dele.forEach(d=>{const r=d[0];const cx=r.reduce((s,p)=>s+p[0],0)/r.length;if(cx<14.5)r.forEach(p=>b.extend([p[1],p[0]]))});
+ return b.isValid()?b:regLag[rid].getBounds()};
 const tilpas=(flyv)=>{const b=hm.getBounds();flyv?zoomTil(b):map.fitBounds(b,pad())};
 tilpas(); let rt;new ResizeObserver(()=>{map.invalidateSize();clearTimeout(rt);rt=setTimeout(()=>{if(!valgt)tilpas();tegn()},150)}).observe($('map'));
 
@@ -74,10 +80,10 @@ function legende(){
 
 function vaelg(type,id){
  valgt=id==null?null:{type,id};hm.setStyle(hmStil);tegn();visInfo();
- const sk=$('skuffe');sk.classList.toggle('aaben',!!valgt);document.querySelector('.app').classList.toggle('valgt',!!valgt);sk.setAttribute('aria-hidden',!valgt);
+ markerKnapper();const sk=$('skuffe');sk.classList.toggle('aaben',!!valgt);document.querySelector('.app').classList.toggle('valgt',!!valgt);sk.setAttribute('aria-hidden',!valgt);
  if(valgt)$('hint').classList.add('skjult');
  const rid=!valgt?null:valgt.type==='region'?valgt.id:anlById[valgt.id].region_id;
- requestAnimationFrame(()=>rid?zoomTil(regLag[rid].getBounds()):tilpas(true));
+ requestAnimationFrame(()=>rid?zoomTil(regGraense(rid)):tilpas(true));
 }
 $('skuffe-luk').onclick=()=>vaelg(null,null);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&valgt)vaelg(null,null)});
@@ -121,6 +127,9 @@ function tabel(){const s=sel.value;
  `<table><caption>Renseanlæg: ${s} (${ENHED})</caption><thead><tr><th>Anlæg</th><th>By</th><th>Region</th><th>Værdi</th></tr></thead><tbody>`+
  anl.filter(a=>val(a.anlaeg_id,s)!=null).sort((a,b)=>val(b.anlaeg_id,s)-val(a.anlaeg_id,s)).map(a=>`<tr><td>${a.navn}</td><td>${a.by}</td><td>${regNavn[a.region_id]}</td><td class="n">${fmt(val(a.anlaeg_id,s))}</td></tr>`).join('')+'</tbody></table>';}
 
+const rk=$('regioner');
+[...geo.features].sort((a,b)=>a.properties.navn.localeCompare(b.properties.navn,'da')).forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=f.properties.navn;b.dataset.rid=f.properties.region_id;b.onclick=()=>vaelg('region',f.properties.region_id);rk.appendChild(b)});
+const markerKnapper=()=>rk.querySelectorAll('button').forEach(b=>{const rid=valgt?(valgt.type==='region'?valgt.id:anlById[valgt.id].region_id):null;b.setAttribute('aria-pressed',+b.dataset.rid===rid)});
 sel.onchange=()=>{q.set('stof',sel.value);history.replaceState(null,'','?'+q);tegn();tabel();visInfo();};
 $('lag-sw').onchange=e=>{e.target.checked?map.addLayer(sw):map.removeLayer(sw);legende()};
 $('lag-hm').onchange=e=>{e.target.checked?map.addLayer(hm):map.removeLayer(hm);legende()};

@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="da"><head><meta charset="utf-8"><meta name="version" content="be9686fd"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spildevand og grupperinger – Det Kriminologiske Observatorium</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css"></head>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css?v=be9686fd"></head>
 <body>
 <div class="app">
  <header class="bar">
@@ -20,6 +20,7 @@
      <label for="stof" class="vt-lbl">Stof</label><select id="stof"></select>
      <label class="kontakt"><input type="checkbox" id="lag-sw" checked><span></span>Renseanlæg</label>
      <label class="kontakt"><input type="checkbox" id="lag-hm" checked><span></span>Grupperinger</label>
+     <div class="regioner" id="regioner" role="group" aria-label="Vælg region"></div>
     </div>
     <div class="legende" id="legende"></div>
     <p class="hint" id="hint">Klik på en region eller et renseanlæg for at se data</p>
@@ -37,5 +38,5 @@
  <h2 id="om-titel">Om data</h2>
  <div id="om-tekst"></div>
 </dialog>
-<script src="vendor/leaflet/leaflet.js"></script><script src="app.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script><script src="app.js?v=be9686fd"></script>
 </body></html>

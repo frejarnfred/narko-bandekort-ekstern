@@ -15,4 +15,5 @@ Siden er bygget som en app, der fylder hele den ramme, den vises i, så den kan 
 
 - Anbefalet højde: 600–720 px på computer. Under 760 px bredde lægger panelet sig under kortet.
 - Startstof kan vælges i adressen, fx `?stof=Amfetamin`.
+- Efter ændringer i `docs/`: kør `python3 build/stamp.py`, så browsere henter de nye filer i stedet for gamle fra cachen.
 - Kortet zoomer først med musehjulet, når man har klikket i det, så siden udenom kan rulles normalt.
