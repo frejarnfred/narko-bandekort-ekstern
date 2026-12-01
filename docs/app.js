@@ -97,11 +97,12 @@ function visInfo(){
   box.innerHTML=`<h3>${a.navn}</h3><div class="under">${a.by} · Region ${regNavn[a.region_id]}</div>
   <div class="tal">${fmt(val(a.anlaeg_id,s))}</div><div class="enhed">${s}, ${ENHED} (median)</div>
   <dl><dt>Placering i regionen</dt><dd>nr. ${p.rang??'–'} af ${p.antal_i_region??'–'}</dd>
+  ${(()=>{const v=val(a.anlaeg_id,s);const alle=anl.map(x=>val(x.anlaeg_id,s)).filter(x=>x!=null);return v==null?'':`<dt>Placering i landet</dt><dd>nr. ${alle.filter(x=>x>v).length+1} af ${alle.length}</dd>`})()}
   </dl>
   <div class="felt-titel" style="margin-top:14px">Top 3 stoffer målt i anlægget</div>
-  <ol class="liste top3">${maal.filter(m=>m.anlaeg_id===a.anlaeg_id&&m.vaerdi!=null).sort((x,y)=>y.vaerdi-x.vaerdi).slice(0,3).map((m,i)=>`<li data-stof="${m.stof}"><span><b class="nrl">${i+1}</b>${m.stof}</span><strong>${fmt(m.vaerdi)}</strong></li>`).join('')}</ol>
+  <ul class="liste top3">${maal.filter(m=>m.anlaeg_id===a.anlaeg_id&&m.vaerdi!=null).sort((x,y)=>y.vaerdi-x.vaerdi).slice(0,3).map((m,i)=>`<li data-stof="${m.stof}"><span><b class="nrl">${i+1}</b>${m.stof}</span><strong>${fmt(m.vaerdi)}</strong></li>`).join('')}</ul>
   <div class="enhed">${ENHED}</div>
-  <p class="fodnote">Placering 1 = højeste værdi i regionen for det valgte stof. Top 3 er de tre stoffer med den højeste målte mængde i netop dette anlæg. Klik på et stof for at vise det på kortet.</p>
+  <p class="fodnote">Placering 1 = højeste værdi i regionen eller landet for det valgte stof. Top 3 er de tre stoffer med den højeste målte mængde i netop dette anlæg. Klik på et stof for at vise det på kortet.</p>
   <button class="rydt" data-region="${a.region_id}">Se Region ${regNavn[a.region_id]}</button>`;
  } else {
   const rid=valgt.id,f=geo.features.find(x=>x.properties.region_id===rid).properties,r=rtal.find(x=>x.region_id===rid&&x.stof===s);
