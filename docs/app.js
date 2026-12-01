@@ -21,20 +21,27 @@ const val=(id,s)=>V[id+'|'+s];
 let valgt=null; // {type:'anlaeg'|'region', id}
 
 // Kort. Scroll-zoom er slået fra, indtil man klikker i kortet, så siden kan rulles forbi i en iframe.
-const map=L.map('map',{attributionControl:false,scrollWheelZoom:false,zoomSnap:.25});
+const map=L.map('map',{attributionControl:false,zoomControl:false,scrollWheelZoom:false,zoomSnap:.25});
+L.control.zoom({position:'bottomright'}).addTo(map);
 map.on('click',()=>map.scrollWheelZoom.enable());
 map.getContainer().addEventListener('mouseleave',()=>map.scrollWheelZoom.disable());
 map.createPane('hm').style.zIndex=350;map.createPane('sw').style.zIndex=450;
 
 const hmStil=f=>{const v=valgt&&valgt.type==='region'&&valgt.id===f.properties.region_id;
  return{fillColor:f.properties.trin?FARVER[f.properties.trin-1]:NUL,fillOpacity:1,color:v?'#901A1E':'#fff',weight:v?2.5:1.5}};
-const hm=L.geoJSON(geo,{pane:'hm',style:hmStil,onEachFeature:(f,l)=>{
+const regLag={};
+const hm=L.geoJSON(geo,{pane:'hm',style:hmStil,onEachFeature:(f,l)=>{regLag[f.properties.region_id]=l;
  l.bindTooltip(`Region ${f.properties.navn}: ${f.properties.antal_grupperinger} grupperinger`,{sticky:true});
  l.on('click',e=>{L.DomEvent.stopPropagation(e);vaelg('region',f.properties.region_id)});
  l.on('mouseover',()=>l.setStyle({weight:2.5,color:'#901A1E'}));
  l.on('mouseout',()=>hm.resetStyle(l));}}).addTo(map);
-const tilpas=()=>map.fitBounds(hm.getBounds(),{padding:[16,16]});
-tilpas(); let rt;new ResizeObserver(()=>{map.invalidateSize();clearTimeout(rt);rt=setTimeout(()=>{tilpas();tegn()},150)}).observe($('map'));
+const mobil=()=>window.innerWidth<=760;
+const aaben=()=>$('skuffe').classList.contains('aaben');
+const pad=()=>{const t=mobil()?60:70;if(!aaben())return{paddingTopLeft:[16,t],paddingBottomRight:[16,16]};
+ return mobil()?{paddingTopLeft:[16,t],paddingBottomRight:[16,$('skuffe').offsetHeight+16]}:{paddingTopLeft:[16,t],paddingBottomRight:[$('skuffe').offsetWidth+24,16]}};
+const zoomTil=b=>map.flyToBounds(b,Object.assign({duration:.5,maxZoom:8.25},pad()));
+const tilpas=(flyv)=>{const b=hm.getBounds();flyv?zoomTil(b):map.fitBounds(b,pad())};
+tilpas(); let rt;new ResizeObserver(()=>{map.invalidateSize();clearTimeout(rt);rt=setTimeout(()=>{if(!valgt)tilpas();tegn()},150)}).observe($('map'));
 
 const sw=L.layerGroup().addTo(map);
 let skala={min:0,max:1};
@@ -65,11 +72,19 @@ function legende(){
   <small style="color:#666">${ENHED}</small></div>`;
 }
 
-function vaelg(type,id){valgt=id==null?null:{type,id};hm.setStyle(hmStil);tegn();visInfo();}
+function vaelg(type,id){
+ valgt=id==null?null:{type,id};hm.setStyle(hmStil);tegn();visInfo();
+ const sk=$('skuffe');sk.classList.toggle('aaben',!!valgt);document.querySelector('.app').classList.toggle('valgt',!!valgt);sk.setAttribute('aria-hidden',!valgt);
+ if(valgt)$('hint').classList.add('skjult');
+ const rid=!valgt?null:valgt.type==='region'?valgt.id:anlById[valgt.id].region_id;
+ requestAnimationFrame(()=>rid?zoomTil(regLag[rid].getBounds()):tilpas(true));
+}
+$('skuffe-luk').onclick=()=>vaelg(null,null);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&valgt)vaelg(null,null)});
 
 function visInfo(){
  const s=sel.value,box=$('info');
- if(!valgt){box.innerHTML=`<p class="tip">Klik på et renseanlæg eller en region på kortet for at se detaljer.</p>`;return}
+ if(!valgt){box.innerHTML='';return}
  if(valgt.type==='anlaeg'){
   const a=anlById[valgt.id],p=plac.find(x=>x.anlaeg_id===a.anlaeg_id&&x.stof===s)||{};
   box.innerHTML=`<h3>${a.navn}</h3><div class="under">${a.by} · Region ${regNavn[a.region_id]}</div>
@@ -77,25 +92,27 @@ function visInfo(){
   <dl><dt>Placering i regionen</dt><dd>nr. ${p.rang??'–'} af ${p.antal_i_region??'–'}</dd>
   <dt>Top 3 stoffer</dt><dd>${(p.top3_stoffer||[]).join(', ')||'–'}</dd></dl>
   <p class="fodnote">Top 3: de stoffer, hvor anlægget ligger højest i forhold til regionens median. Placering 1 = højeste værdi i regionen.</p>
-  <button class="rydt" data-region="${a.region_id}">Se Region ${regNavn[a.region_id]}</button> · <button class="rydt" data-ryd>Ryd valg</button>`;
+  <button class="rydt" data-region="${a.region_id}">Se Region ${regNavn[a.region_id]}</button>`;
  } else {
   const rid=valgt.id,f=geo.features.find(x=>x.properties.region_id===rid).properties,r=rtal.find(x=>x.region_id===rid&&x.stof===s);
   const liste=anl.filter(a=>a.region_id===rid&&val(a.anlaeg_id,s)!=null).sort((a,b)=>val(b.anlaeg_id,s)-val(a.anlaeg_id,s));
   const span=r?(r.max-r.min)||1:1,pos=v=>r?((v-r.min)/span*100):50;
-  box.innerHTML=`<h3>Region ${f.navn}</h3><div class="under">${liste.length} renseanlæg i data</div>
-  <dl><dt>Antal grupperinger</dt><dd>${f.antal_grupperinger}</dd></dl>
+  box.innerHTML=`<h3>Region ${f.navn}</h3><div class="under">${liste.length} renseanlæg med målinger</div>
+  <div class="noegletal"><div><b>${f.antal_grupperinger}</b><small>grupperinger omtalt i regionen</small></div>
+  <div><b>${r?fmt(r.median):'–'}</b><small>${s}, median af anlæggene (mg)</small></div></div>
   ${r?`<div class="felt-titel" style="margin-top:6px">Spredning: ${s}</div>
   <div class="spred" aria-hidden="true"><div class="akse"></div><div class="med" style="left:${pos(r.median)}%" title="Median ${fmt(r.median)}"></div>
    ${liste.map(a=>`<div class="p" style="left:${pos(val(a.anlaeg_id,s))}%" title="${a.navn}: ${fmt(val(a.anlaeg_id,s))}" data-anlaeg="${a.anlaeg_id}"></div>`).join('')}</div>
-  <div class="spred-akse"><span>${fmt(r.min)}</span><span>median ${fmt(r.median)}</span><span>${fmt(r.max)}</span></div>
+  <div class="spred-akse"><span style="left:0">${fmt(r.min)}</span><span style="right:0">${fmt(r.max)}</span></div>
+  <div class="enhed" style="margin-top:2px">Lodret streg = median (${fmt(r.median)})</div>
   <div class="enhed">${ENHED}</div>`:''}
   <ul class="liste">${liste.map(a=>`<li data-anlaeg="${a.anlaeg_id}"><span>${a.navn}</span><strong>${fmt(val(a.anlaeg_id,s))}</strong></li>`).join('')}</ul>
   <p class="fodnote">Antallet af grupperinger og spildevandsmålingerne er indsamlet uafhængigt af hinanden og kan ikke sammenholdes.</p>
-  <button class="rydt" data-ryd>Ryd valg</button>`;
+  `;
  }
 }
 $('info').addEventListener('click',e=>{const t=e.target.closest('[data-anlaeg],[data-region],[data-ryd]');if(!t)return;
- if(t.dataset.anlaeg)vaelg('anlaeg',t.dataset.anlaeg);else if(t.dataset.region)vaelg('region',+t.dataset.region);else{vaelg(null,null);tilpas();}});
+ if(t.dataset.anlaeg)vaelg('anlaeg',t.dataset.anlaeg);else if(t.dataset.region)vaelg('region',+t.dataset.region);else vaelg(null,null);});
 map.on('click',()=>{if(valgt)vaelg(null,null)});
 
 function tabel(){const s=sel.value;

@@ -20,14 +20,17 @@ button,select,input{font:inherit;color:inherit}
 .faner button[aria-selected=true]{background:var(--rod);border-color:var(--rod);color:#fff}
 .faner .ikon{margin-left:6px;color:var(--rod);border-color:transparent;text-decoration:underline;text-underline-offset:3px}
 
-/* Krop */
-.krop{flex:1;display:grid;grid-template-columns:300px 1fr;min-height:0}
-.panel{border-right:1px solid var(--linje);padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:16px;background:#fff}
-.felt{display:flex;flex-direction:column;gap:6px}
-.felt>label,.felt-titel{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--graa)}
+/* Krop: kortet fylder alt */
+.krop{flex:1;position:relative;min-height:0}
+.felt-titel{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--graa)}
+
+/* Værktøjslinje oven på kortet */
+.vaerktoej{position:absolute;top:12px;left:12px;z-index:600;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--linje);border-radius:10px;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.07);max-width:calc(100% - 24px)}
+.vt-lbl{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--graa)}
+.vaerktoej select{width:auto;min-width:150px;padding:5px 8px}
 select{width:100%;padding:7px 10px;border:1px solid #CFCFCF;border-radius:6px;background:#fff}
 
-label.kontakt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--sort);text-transform:none;letter-spacing:0;font-weight:400}
+label.kontakt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--sort);white-space:nowrap}
 .kontakt input{position:absolute;opacity:0;width:1px;height:1px}
 .kontakt span{flex:none;width:30px;height:18px;border-radius:9px;background:#D6D6D6;position:relative;transition:background .15s}
 .kontakt span::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -35,17 +38,27 @@ label.kontakt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:
 .kontakt input:checked+span::after{transform:translateX(12px)}
 .kontakt input:focus-visible+span{outline:2px solid var(--r400);outline-offset:2px}
 
-.kort-info{border-top:1px solid var(--linje);padding-top:14px}
-.kort-info h3{font-size:20px;line-height:1.2}
-.kort-info .under{color:var(--graa);font-size:12px;margin:2px 0 10px}
-.kort-info .tal{font-size:24px;font-weight:600}
-.kort-info .enhed{font-size:12px;color:var(--graa)}
-.kort-info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}
-.kort-info dt{color:var(--graa)}
-.kort-info dd{margin:0;font-weight:600}
-.tip{color:var(--graa)}
-.fodnote{font-size:12px;color:var(--graa);margin-top:12px}
-.rydt{background:none;border:0;color:var(--rod);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500;margin:0;background:var(--sort);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;opacity:.85;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+.hint.skjult{opacity:0}
+
+/* Datapanel (skuffe) */
+.skuffe{position:absolute;top:0;right:0;bottom:0;width:360px;max-width:92%;z-index:700;background:#fff;border-left:1px solid var(--linje);box-shadow:-6px 0 24px rgba(0,0,0,.08);overflow:auto;padding:18px 20px 20px;transform:translateX(105%);transition:transform .25s ease;visibility:hidden}
+.skuffe.aaben{transform:none;visibility:visible}
+.skuffe .luk{position:sticky;top:0;float:right;background:#fff;border-radius:50%;width:30px;height:30px}
+
+#info h3{font-size:26px;line-height:1.15;padding-right:30px}
+#info .under{color:var(--graa);font-size:12px;margin:2px 0 14px}
+#info .tal{font-size:30px;font-weight:600;line-height:1.1}
+#info .enhed{font-size:12px;color:var(--graa)}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0}
+#info dt{color:var(--graa)}
+#info dd{margin:0;font-weight:600}
+.noegletal{display:flex;gap:10px;margin:4px 0 14px}
+.noegletal div{flex:1;background:var(--r100);border-radius:8px;padding:10px 12px}
+.noegletal b{display:block;font-size:26px;line-height:1.1}
+.noegletal small{color:var(--graa);font-size:12px}
+.fodnote{font-size:12px;color:var(--graa);margin-top:14px}
+.rydt{background:none;border:0;color:var(--rod);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 
 /* Spredning i region */
 .spred{position:relative;height:30px;margin:8px 0 2px}
@@ -53,18 +66,19 @@ label.kontakt{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:
 .spred .p{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--sort);border:2px solid #fff;box-shadow:0 0 0 1px #BDBDBD;cursor:pointer}
 .spred .p.valgt{background:var(--rod)}
 .spred .med{position:absolute;top:6px;width:2px;height:18px;background:var(--graa);margin-left:-1px}
-.spred-akse{display:flex;justify-content:space-between;font-size:11px;color:var(--graa)}
+.spred-akse{position:relative;height:16px;font-size:11px;color:var(--graa)}
+.spred-akse span{position:absolute;top:0;white-space:nowrap}
 .liste{list-style:none;margin:8px 0 0;padding:0}
-.liste li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #F0F0F0;cursor:pointer}
+.liste li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #F0F0F0;cursor:pointer}
 .liste li:hover,.liste li.valgt{color:var(--rod)}
 
 /* Scene */
-.scene{position:relative;min-height:0}
+.scene{position:absolute;inset:0}
 #kort-vis{position:absolute;inset:0}
 #map{position:absolute;inset:0;background:var(--flade)}
 .leaflet-container{font:inherit}
 .leaflet-tooltip{font-size:12px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.legende{position:absolute;right:12px;top:12px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--linje);border-radius:8px;padding:10px 12px;font-size:12px;max-width:260px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.legende{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--linje);border-radius:8px;padding:10px 12px;font-size:12px;max-width:260px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
 .legende h4{margin:0 0 6px;font-size:12px;font-weight:600}
 .legende .trin{display:flex;gap:2px}
 .legende .trin div{flex:1;text-align:center}
@@ -90,12 +104,15 @@ dialog p{margin:0 0 10px}
 
 /* Smal skærm / lille iframe */
 @media(max-width:760px){
- .krop{grid-template-columns:1fr;grid-template-rows:1fr auto}
- .scene{grid-row:1}
- .panel{grid-row:2;border-right:0;border-top:1px solid var(--linje);max-height:42vh;padding:10px 14px;gap:10px}
  .titel h1{font-size:18px}
  .afsender{display:none}
- .legende{right:6px;top:6px;padding:6px 8px;max-width:170px;font-size:11px}
+ .vaerktoej{top:8px;left:8px;right:8px;gap:10px;padding:6px 10px}
+ .vaerktoej select{flex:1 1 calc(100% - 60px);min-width:0}
+ .leaflet-control-zoom{display:none}
+ .app.valgt .legende{display:none}
+ .legende{left:6px;bottom:6px;padding:6px 8px;max-width:170px;font-size:11px}
  .legende h4{font-size:11px;margin-bottom:4px}
  .legende .trin small{font-size:9px}
+ .hint{bottom:auto;top:auto;display:none}
+ .skuffe{top:auto;left:0;width:auto;max-width:none;max-height:62%;border-left:0;border-top:1px solid var(--linje);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);transform:translateY(105%)}
 }

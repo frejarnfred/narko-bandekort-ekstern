@@ -13,18 +13,20 @@
   </nav>
  </header>
  <div class="krop">
-  <aside class="panel" aria-label="Indstillinger og detaljer">
-   <div class="felt"><label for="stof">Stof</label><select id="stof"></select></div>
-   <div class="felt"><span class="felt-titel">Lag</span>
-    <label class="kontakt"><input type="checkbox" id="lag-sw" checked><span></span>Renseanlæg (spildevand)</label>
-    <label class="kontakt"><input type="checkbox" id="lag-hm" checked><span></span>Antal grupperinger pr. region</label>
-   </div>
-   <div id="info" class="kort-info" aria-live="polite"></div>
-  </aside>
   <main class="scene">
    <div id="kort-vis" role="tabpanel" aria-labelledby="fane-kort">
     <div id="map" role="application" aria-label="Kort over Danmarks fem regioner og 29 renseanlæg"></div>
+    <div class="vaerktoej" aria-label="Indstillinger">
+     <label for="stof" class="vt-lbl">Stof</label><select id="stof"></select>
+     <label class="kontakt"><input type="checkbox" id="lag-sw" checked><span></span>Renseanlæg</label>
+     <label class="kontakt"><input type="checkbox" id="lag-hm" checked><span></span>Grupperinger</label>
+    </div>
     <div class="legende" id="legende"></div>
+    <p class="hint" id="hint">Klik på en region eller et renseanlæg for at se data</p>
+    <aside class="skuffe" id="skuffe" aria-label="Detaljer" aria-hidden="true">
+     <button class="luk" id="skuffe-luk" aria-label="Luk detaljer">×</button>
+     <div id="info" aria-live="polite"></div>
+    </aside>
    </div>
    <div id="tabel-vis" role="tabpanel" aria-labelledby="fane-tabel" hidden></div>
   </main>
