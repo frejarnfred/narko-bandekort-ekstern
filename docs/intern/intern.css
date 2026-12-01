@@ -1,0 +1,43 @@
+.intern-maerke{font-family:Inter,system-ui,sans-serif;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;background:var(--rod);color:#fff;border-radius:4px;padding:2px 6px;vertical-align:middle;margin-left:6px}
+.intern-blok{border-top:1px solid var(--linje);margin-top:16px;padding-top:14px}
+.liste.grp li .tal-s{color:var(--graa);font-size:12px;white-space:nowrap}
+.liste li.lav{color:#999}
+.grp-boks{background:var(--r100);border-radius:8px;padding:12px 14px;margin-top:10px}
+.grp-boks h4{margin:0 0 6px;font-family:'EB Garamond',Georgia,serif;font-weight:400;font-size:20px}
+.grp-boks dl{margin:6px 0 8px}
+.noter{margin-top:12px;font-size:13px}.noter summary{cursor:pointer;color:var(--rod)}
+.side{position:absolute;inset:0;overflow:auto;background:#fff}
+.side-indhold{max-width:980px;margin:0 auto;padding:18px 20px 40px}
+.side h2{font-size:26px;margin:4px 0 6px}
+.tbl{border-collapse:collapse;width:100%;margin:10px 0 20px}
+.tbl th,.tbl td{text-align:left;padding:6px 10px;border-bottom:1px solid #EEE}
+.tbl thead th{font-size:12px;color:var(--graa);position:sticky;top:0;background:#fff}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tbody tr[data-profil]{cursor:pointer}.tbl tbody tr[data-profil]:hover{background:var(--r100)}
+.tbl tr.lav td{color:#999}
+.tbl .oevrige th{font-size:12px;color:var(--graa);font-weight:600;padding-top:16px;background:#FAFAFA}
+.faldgruber{background:#FAFAFA;border:1px solid var(--linje);border-radius:8px;padding:12px 16px;font-size:13px}
+.faldgruber h3{font-size:20px;margin-bottom:6px}
+.knap{border:1px solid var(--rod);background:#fff;color:var(--rod);border-radius:6px;padding:6px 12px;cursor:pointer}
+.knap:hover{background:var(--rod);color:#fff}
+.profil{position:relative;border:1px solid var(--linje);border-radius:10px;padding:16px 18px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.profil .luk{position:absolute;right:12px;top:10px}
+.profil dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.profil dt{color:var(--graa)}.profil dd{margin:0}
+.mangler{color:#999;font-style:italic}
+.filtre{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:10px 0 6px}
+.filtre label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--graa);font-weight:600}
+.filtre select,.filtre input[type=search]{padding:5px 8px;border:1px solid #CFCFCF;border-radius:6px;font-weight:400;color:var(--sort);min-width:120px}
+.filtre .chk{flex-direction:row;align-items:center;gap:6px}
+.kort-liste{display:flex;flex-direction:column;gap:10px}
+.kilde{border:1px solid var(--linje);border-radius:8px;padding:10px 14px}
+.kilde h4{margin:4px 0;font-size:15px;font-weight:600}
+.kilde h4 a{color:var(--rod)}
+.k-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.k-dato{color:var(--graa);font-variant-numeric:tabular-nums}
+.tag{font-size:11px;border-radius:4px;padding:1px 6px}
+.tag.narko{background:var(--rod);color:#fff}
+.tag.flag{background:#FFF4D6;color:#6B5200}
+.k-meta{font-size:12px;color:var(--graa)}
+.kilde details{margin-top:6px;font-size:13px}.kilde summary{cursor:pointer;color:var(--rod)}
+.kilde blockquote{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--r200);white-space:pre-line}

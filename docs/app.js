@@ -1,8 +1,9 @@
 (async()=>{
 const $=id=>document.getElementById(id);
 const VER=(document.querySelector('meta[name=version]')||{}).content||'';
+const BASE=window.NB_DATA||'data/';
 const J=u=>fetch(u+'?v='+VER).then(r=>r.json());
-const [geo,anl,maal,rtal,plac,tekst,ver]=await Promise.all(['regioner.geojson','anlaeg.json','maalinger.json','regionstal.json','anlaegsplacering.json','tekster.json','version.json'].map(f=>J('data/'+f)));
+const [geo,anl,maal,rtal,plac,tekst,ver]=await Promise.all(['regioner.geojson','anlaeg.json','maalinger.json','regionstal.json','anlaegsplacering.json','tekster.json','version.json'].map(f=>J(BASE+f)));
 const T=k=>(tekst.find(t=>t.noegle===k)||{}).tekst||'';
 
 // Dæmpet, sekventiel skala i KU's røde tema (lys til mellem), så kortet ikke bliver for kontrastfyldt
@@ -133,6 +134,7 @@ function visInfo(){
   <p class="fodnote">Antallet af grupperinger og spildevandsmålingerne er indsamlet uafhængigt af hinanden og kan ikke sammenholdes.</p>
   `;
  }
+ if(window.NB_udvid)window.NB_udvid(valgt.type,valgt.id,box,s);
 }
 $('info').addEventListener('click',e=>{const st=e.target.closest('[data-stof]');if(st){sel.value=st.dataset.stof;sel.onchange();return}const t=e.target.closest('[data-anlaeg],[data-region],[data-ryd]');if(!t)return;
  if(t.dataset.anlaeg)vaelg('anlaeg',t.dataset.anlaeg);else if(t.dataset.region)vaelg('region',+t.dataset.region);else vaelg(null,null);});
@@ -152,7 +154,7 @@ $('lag-sw').onchange=e=>{e.target.checked?map.addLayer(sw):map.removeLayer(sw);l
 $('lag-hm').onchange=e=>{e.target.checked?map.addLayer(hm):map.removeLayer(hm);legende()};
 
 // Faner
-const faner=[['fane-kort','kort-vis'],['fane-tabel','tabel-vis']];
+const faner=[...document.querySelectorAll('[role=tab]')].map(b=>[b.id,b.getAttribute('aria-controls')]);
 faner.forEach(([b,p])=>$(b).onclick=()=>{faner.forEach(([b2,p2])=>{$(b2).setAttribute('aria-selected',b2===b);$(p2).hidden=b2!==b});if(b==='fane-kort')map.invalidateSize();});
 
 // Om data
@@ -165,4 +167,6 @@ $('om-tekst').innerHTML=`<p>${T('spildevand_forklaring')}</p><p>${T('grupperinge
 $('om-knap').onclick=()=>$('om').showModal();
 
 tegn();tabel();visInfo();
+window.NB={vaelg,sel,geo,anl,maal,rtal,regNavn,fmt,ENHED,val,T,ver,map};
+if(window.NB_klar)window.NB_klar();
 })();

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="version" content="f2a7ba2f"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intern udgave – Spildevand og grupperinger</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../vendor/leaflet/leaflet.css"><link rel="stylesheet" href="../style.css?v=f2a7ba2f"><link rel="stylesheet" href="intern.css?v=f2a7ba2f"></head>
+<body>
+<div class="app">
+ <header class="bar">
+  <div class="titel"><h1>Spildevand og grupperinger i Danmark <span class="intern-maerke">Intern udgave</span></h1><span class="afsender">Det Kriminologiske Observatorium · Københavns Universitet</span></div>
+  <nav class="faner" role="tablist" aria-label="Visning">
+   <button role="tab" id="fane-kort" aria-selected="true" aria-controls="kort-vis">Kort</button>
+   <button role="tab" id="fane-tabel" aria-selected="false" aria-controls="tabel-vis">Tabel</button>
+   <button role="tab" id="fane-grp" aria-selected="false" aria-controls="grp-vis">Grupperinger</button>
+   <button role="tab" id="fane-kilder" aria-selected="false" aria-controls="kilder-vis">Kilder</button>
+   <button id="om-knap" class="ikon" aria-haspopup="dialog" title="Om data og kilder">Om data</button>
+  </nav>
+ </header>
+ <div class="krop">
+  <main class="scene">
+   <div id="kort-vis" role="tabpanel" aria-labelledby="fane-kort">
+    <div id="map" role="application" aria-label="Kort over Danmarks fem regioner og 29 renseanlæg"></div>
+    <div class="vaerktoej" aria-label="Indstillinger">
+     <label for="stof" class="vt-lbl">Stof</label><select id="stof"></select>
+     <label class="kontakt"><input type="checkbox" id="lag-sw" checked><span></span>Renseanlæg</label>
+     <label class="kontakt"><input type="checkbox" id="lag-hm" checked><span></span>Grupperinger</label>
+     <div class="regioner" id="regioner" role="group" aria-label="Vælg region"></div>
+    </div>
+    <div class="legende" id="legende"></div>
+    <p class="hint" id="hint">Klik på en region eller et renseanlæg for at se data</p>
+    <aside class="skuffe" id="skuffe" aria-label="Detaljer" aria-hidden="true">
+     <button class="luk" id="skuffe-luk" aria-label="Luk detaljer">×</button>
+     <div id="info" aria-live="polite"></div>
+    </aside>
+   </div>
+   <div id="tabel-vis" role="tabpanel" aria-labelledby="fane-tabel" hidden></div>
+   <div id="grp-vis" class="side" role="tabpanel" aria-labelledby="fane-grp" hidden></div>
+   <div id="kilder-vis" class="side" role="tabpanel" aria-labelledby="fane-kilder" hidden></div>
+  </main>
+ </div>
+</div>
+<dialog id="om" aria-labelledby="om-titel">
+ <form method="dialog"><button class="luk" aria-label="Luk">×</button></form>
+ <h2 id="om-titel">Om data</h2>
+ <div id="om-tekst"></div>
+</dialog>
+<script src="../vendor/leaflet/leaflet.js"></script><script>window.NB_DATA="../data/";</script><script src="intern.js?v=f2a7ba2f"></script><script src="../app.js?v=f2a7ba2f"></script>
+</body></html>
