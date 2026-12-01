@@ -1,24 +1,39 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Narko-bandekort – Det Kriminologiske Observatorium</title>
+<title>Spildevand og grupperinger – Det Kriminologiske Observatorium</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><span class="logo">[KU-logo]</span><h1>Spildevand og grupperinger i Danmark</h1>
-<div>Københavns Universitet · Det Kriminologiske Observatorium</div></header>
-<main>
-<section class="panel" aria-label="Kontrolpanel">
- <div><label for="stof">Stof (ét ad gangen)</label><select id="stof"></select></div>
- <fieldset><legend>Lag</legend>
-  <button id="lag-sw" aria-pressed="true">Spildevand</button>
-  <button id="lag-hm" aria-pressed="true">Antal grupperinger</button></fieldset>
- <div><strong>Antal grupperinger pr. region</strong><ul class="skala" id="skala"></ul></div>
- <div id="info" aria-live="polite"><p>Klik på et renseanlæg eller en region.</p></div>
- <p class="fast" id="fortolkning"></p>
-</section>
-<section aria-label="Kort"><div id="map" role="application" aria-label="Kort over Danmarks fem regioner og 29 renseanlæg"></div>
-<p class="fast" id="forklaring"></p></section>
-</main>
-<section id="tabeller" aria-label="Tabelvisning"><h2>Tabelvisning</h2><div id="tab"></div></section>
-<footer id="bund"></footer>
+<div class="app">
+ <header class="bar">
+  <div class="titel"><h1>Spildevand og grupperinger i Danmark</h1><span class="afsender">Det Kriminologiske Observatorium · Københavns Universitet</span></div>
+  <nav class="faner" role="tablist" aria-label="Visning">
+   <button role="tab" id="fane-kort" aria-selected="true" aria-controls="kort-vis">Kort</button>
+   <button role="tab" id="fane-tabel" aria-selected="false" aria-controls="tabel-vis">Tabel</button>
+   <button id="om-knap" class="ikon" aria-haspopup="dialog" title="Om data og kilder">Om data</button>
+  </nav>
+ </header>
+ <div class="krop">
+  <aside class="panel" aria-label="Indstillinger og detaljer">
+   <div class="felt"><label for="stof">Stof</label><select id="stof"></select></div>
+   <div class="felt"><span class="felt-titel">Lag</span>
+    <label class="kontakt"><input type="checkbox" id="lag-sw" checked><span></span>Renseanlæg (spildevand)</label>
+    <label class="kontakt"><input type="checkbox" id="lag-hm" checked><span></span>Antal grupperinger pr. region</label>
+   </div>
+   <div id="info" class="kort-info" aria-live="polite"></div>
+  </aside>
+  <main class="scene">
+   <div id="kort-vis" role="tabpanel" aria-labelledby="fane-kort">
+    <div id="map" role="application" aria-label="Kort over Danmarks fem regioner og 29 renseanlæg"></div>
+    <div class="legende" id="legende"></div>
+   </div>
+   <div id="tabel-vis" role="tabpanel" aria-labelledby="fane-tabel" hidden></div>
+  </main>
+ </div>
+</div>
+<dialog id="om" aria-labelledby="om-titel">
+ <form method="dialog"><button class="luk" aria-label="Luk">×</button></form>
+ <h2 id="om-titel">Om data</h2>
+ <div id="om-tekst"></div>
+</dialog>
 <script src="vendor/leaflet/leaflet.js"></script><script src="app.js"></script>
 </body></html>

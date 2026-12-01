@@ -1,44 +1,124 @@
 (async()=>{
+const $=id=>document.getElementById(id);
 const J=u=>fetch(u).then(r=>r.json());
 const [geo,anl,maal,rtal,plac,tekst,ver]=await Promise.all(['regioner.geojson','anlaeg.json','maalinger.json','regionstal.json','anlaegsplacering.json','tekster.json','version.json'].map(f=>J('data/'+f)));
 const T=k=>(tekst.find(t=>t.noegle===k)||{}).tekst||'';
-const FARVER=['#F4E9EA','#EDCFD4','#C73028','#A5000C','#5E0F13'], NUL='#E4E4E4';
-const fmt=n=>n.toLocaleString('da-DK',{maximumFractionDigits:2});
+
+// Dæmpet, sekventiel skala i KU's røde tema (lys til mellem), så kortet ikke bliver for kontrastfyldt
+const FARVER=['#F6EEEF','#EEDCDF','#E4C7CB','#D8AFB5','#C9959D'], NUL='#F1F1F1';
+const fmt=n=>n==null?'–':n.toLocaleString('da-DK',{maximumFractionDigits:n<1?2:1});
+const ENHED='mg pr. 1.000 personer pr. døgn';
+
 const stoffer=[...new Set(maal.map(m=>m.stof))].sort((a,b)=>a.localeCompare(b,'da'));
-const sel=document.getElementById('stof'); stoffer.forEach(s=>sel.add(new Option(s,s))); sel.value='Kokain';
-document.getElementById('fortolkning').textContent=T('fortolkning');
-document.getElementById('forklaring').textContent=T('spildevand_forklaring')+' '+T('grupperinger_forklaring');
+const sel=$('stof'); stoffer.forEach(s=>sel.add(new Option(s,s)));
+const q=new URLSearchParams(location.search);
+sel.value=stoffer.includes(q.get('stof'))?q.get('stof'):(stoffer.includes('Kokain')?'Kokain':stoffer[0]);
+
 const regNavn={};geo.features.forEach(f=>regNavn[f.properties.region_id]=f.properties.navn);
 const anlById={};anl.forEach(a=>anlById[a.anlaeg_id]=a);
-const val=(id,s)=>(maal.find(m=>m.anlaeg_id===id&&m.stof===s)||{}).vaerdi;
-const map=L.map('map',{zoomControl:true,attributionControl:false}).setView([56,10.5],7);
+const V={};maal.forEach(m=>V[m.anlaeg_id+'|'+m.stof]=m.vaerdi);
+const val=(id,s)=>V[id+'|'+s];
+let valgt=null; // {type:'anlaeg'|'region', id}
+
+// Kort. Scroll-zoom er slået fra, indtil man klikker i kortet, så siden kan rulles forbi i en iframe.
+const map=L.map('map',{attributionControl:false,scrollWheelZoom:false,zoomSnap:.25});
+map.on('click',()=>map.scrollWheelZoom.enable());
+map.getContainer().addEventListener('mouseleave',()=>map.scrollWheelZoom.disable());
 map.createPane('hm').style.zIndex=350;map.createPane('sw').style.zIndex=450;
-let hm=L.geoJSON(geo,{pane:'hm',style:f=>({fillColor:f.properties.trin?FARVER[f.properties.trin-1]:NUL,fillOpacity:.9,color:'#666',weight:1}),
- onEachFeature:(f,l)=>l.on('click',()=>regionInfo(f.properties.region_id))}).addTo(map);
-map.fitBounds(hm.getBounds());
-let sw=L.layerGroup().addTo(map);
-function rad(v,max){return 4+10*Math.sqrt(v/max)}
-function tegn(){sw.clearLayers();const s=sel.value;const vals=anl.map(a=>val(a.anlaeg_id,s));const max=Math.max(...vals);
- anl.forEach((a,i)=>{const c=L.circleMarker([a.visning_lat,a.visning_lon],{pane:'sw',radius:rad(vals[i],max),color:'#fff',weight:2,fillColor:'#1D1D1D',fillOpacity:.85});
-  c.on('click',()=>anlaegInfo(a.anlaeg_id));c.bindTooltip(a.navn);sw.addLayer(c)});}
-function anlaegInfo(id){const a=anlById[id],s=sel.value,p=plac.find(x=>x.anlaeg_id===id&&x.stof===s);
- info(`<h3>${a.navn}</h3><p>${a.by}, Region ${regNavn[a.region_id]}</p>
- <p>${s}: <strong>${fmt(val(id,s))}</strong> mg/1.000 pers./døgn</p>
- <p>Placering i regionen: nr. ${p.rang} af ${p.antal_i_region} anlæg (1 = højest)</p>
- <p>Tre stoffer, hvor anlægget ligger højest i forhold til regionens øvrige anlæg: ${p.top3_stoffer.join(', ')}</p>`)}
-function regionInfo(rid){const s=sel.value,r=rtal.find(x=>x.region_id===rid&&x.stof===s),f=geo.features.find(x=>x.properties.region_id===rid).properties;
- const rows=anl.filter(a=>a.region_id===rid).sort((a,b)=>val(b.anlaeg_id,s)-val(a.anlaeg_id,s)).map(a=>`<tr><td>${a.navn}</td><td>${fmt(val(a.anlaeg_id,s))}</td></tr>`).join('');
- info(`<h3>Region ${f.navn}</h3><p>Antal grupperinger: <strong>${f.antal_grupperinger}</strong></p>
- <p>${s}, mg/1.000 pers./døgn: laveste ${fmt(r.min)} (${anlById[r.min_anlaeg_id].navn}), median ${fmt(r.median)}, højeste ${fmt(r.max)} (${anlById[r.max_anlaeg_id].navn})</p>
- <table><tr><th>Anlæg</th><th>${s}</th></tr>${rows}</table>`)}
-function info(h){document.getElementById('info').innerHTML=h+`<p class="fast">${T('fortolkning')}</p>`}
-const iv=geo.intervaller;document.getElementById('skala').innerHTML=`<li><i style="background:${NUL}"></i>0</li>`+iv.map((x,i)=>`<li><i style="background:${FARVER[i]}"></i>${x[0]}–${x[1]}</li>`).join('');
-function tabel(){const s=sel.value;let h='<table><caption>Regioner</caption><tr><th>Region</th><th>Antal grupperinger</th></tr>'+geo.features.map(f=>`<tr><td>${f.properties.navn}</td><td>${f.properties.antal_grupperinger}</td></tr>`).join('')+'</table>';
- h+=`<table><caption>Renseanlæg: ${s}, mg/1.000 pers./døgn</caption><tr><th>Anlæg</th><th>By</th><th>Region</th><th>Værdi</th></tr>`+anl.map(a=>`<tr><td>${a.navn}</td><td>${a.by}</td><td>${regNavn[a.region_id]}</td><td>${fmt(val(a.anlaeg_id,s))}</td></tr>`).join('')+'</table>';
- document.getElementById('tab').innerHTML=h}
-sel.onchange=()=>{tegn();tabel()};
-const tog=(id,layer,on)=>{const b=document.getElementById(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',!v);v?map.removeLayer(layer()):map.addLayer(layer());}};
-tog('lag-sw',()=>sw);tog('lag-hm',()=>hm);
-tegn();tabel();
-document.getElementById('bund').innerHTML=`<p>Kilder: Christian Lindholst, Charlotte Uggerhøj Andersen og Lambert Kristiansen Sørensen, <em>National kortlægning af rusmidler i spildevand fra danske byer</em> (Institut for Retsmedicin, Aarhus Universitet, 2025); Christian Lindholst m.fl., samme titel (2026). Grupperinger: Kriminologisk Observatoriums kodning af nyhedsdækning.</p><p>Datadato: ${ver.datadato}. Version: ${ver.kodningsversion}.</p>`;
+
+const hmStil=f=>{const v=valgt&&valgt.type==='region'&&valgt.id===f.properties.region_id;
+ return{fillColor:f.properties.trin?FARVER[f.properties.trin-1]:NUL,fillOpacity:1,color:v?'#901A1E':'#fff',weight:v?2.5:1.5}};
+const hm=L.geoJSON(geo,{pane:'hm',style:hmStil,onEachFeature:(f,l)=>{
+ l.bindTooltip(`Region ${f.properties.navn}: ${f.properties.antal_grupperinger} grupperinger`,{sticky:true});
+ l.on('click',e=>{L.DomEvent.stopPropagation(e);vaelg('region',f.properties.region_id)});
+ l.on('mouseover',()=>l.setStyle({weight:2.5,color:'#901A1E'}));
+ l.on('mouseout',()=>hm.resetStyle(l));}}).addTo(map);
+const tilpas=()=>map.fitBounds(hm.getBounds(),{padding:[16,16]});
+tilpas(); let rt;new ResizeObserver(()=>{map.invalidateSize();clearTimeout(rt);rt=setTimeout(()=>{tilpas();tegn()},150)}).observe($('map'));
+
+const sw=L.layerGroup().addTo(map);
+let skala={min:0,max:1};
+const smal=()=>$('map').clientWidth<520;
+const rad=v=>(smal()?3:4)+(smal()?7:11)*Math.sqrt(v/skala.max);
+function tegn(){
+ sw.clearLayers();const s=sel.value;const vals=anl.map(a=>val(a.anlaeg_id,s)).filter(v=>v!=null);
+ skala={min:Math.min(...vals),max:Math.max(...vals)};
+ let top=null;
+ anl.forEach(a=>{const v=val(a.anlaeg_id,s);if(v==null)return;
+  const er=valgt&&valgt.type==='anlaeg'&&valgt.id===a.anlaeg_id;
+  const c=L.circleMarker([a.visning_lat,a.visning_lon],{pane:'sw',radius:rad(v),color:'#fff',weight:er?3:1.5,fillColor:er?'#901A1E':'#1D1D1D',fillOpacity:er?1:.8});
+  c.bindTooltip(`${a.navn}<br><b>${fmt(v)}</b> mg`,{direction:'top'});
+  c.on('click',e=>{L.DomEvent.stopPropagation(e);vaelg('anlaeg',a.anlaeg_id)});sw.addLayer(c);if(er)top=c});
+ if(top)top.bringToFront();
+ legende();
+}
+
+function legende(){
+ const iv=geo.intervaller;
+ $('legende').innerHTML=
+ `<div ${$('lag-hm').checked?'':'hidden'}><h4>Antal grupperinger pr. region</h4><div class="trin">
+  <div><i style="background:${NUL};outline:1px solid #E3E3E3"></i><small>0</small></div>`+
+  iv.map((x,i)=>`<div><i style="background:${FARVER[i]}"></i><small>${x[0]}–${x[1]}</small></div>`).join('')+`</div></div>
+ <div ${$('lag-sw').checked?'':'hidden'}><h4 style="margin-top:10px">${sel.value} i spildevand</h4>
+  <div class="sw"><i style="width:${2*rad(skala.min)}px;height:${2*rad(skala.min)}px"></i>${fmt(skala.min)}
+  <i style="width:${2*rad(skala.max)}px;height:${2*rad(skala.max)}px;margin-left:8px"></i>${fmt(skala.max)}</div>
+  <small style="color:#666">${ENHED}</small></div>`;
+}
+
+function vaelg(type,id){valgt=id==null?null:{type,id};hm.setStyle(hmStil);tegn();visInfo();}
+
+function visInfo(){
+ const s=sel.value,box=$('info');
+ if(!valgt){box.innerHTML=`<p class="tip">Klik på et renseanlæg eller en region på kortet for at se detaljer.</p>`;return}
+ if(valgt.type==='anlaeg'){
+  const a=anlById[valgt.id],p=plac.find(x=>x.anlaeg_id===a.anlaeg_id&&x.stof===s)||{};
+  box.innerHTML=`<h3>${a.navn}</h3><div class="under">${a.by} · Region ${regNavn[a.region_id]}</div>
+  <div class="tal">${fmt(val(a.anlaeg_id,s))}</div><div class="enhed">${s}, ${ENHED} (median)</div>
+  <dl><dt>Placering i regionen</dt><dd>nr. ${p.rang??'–'} af ${p.antal_i_region??'–'}</dd>
+  <dt>Top 3 stoffer</dt><dd>${(p.top3_stoffer||[]).join(', ')||'–'}</dd></dl>
+  <p class="fodnote">Top 3: de stoffer, hvor anlægget ligger højest i forhold til regionens median. Placering 1 = højeste værdi i regionen.</p>
+  <button class="rydt" data-region="${a.region_id}">Se Region ${regNavn[a.region_id]}</button> · <button class="rydt" data-ryd>Ryd valg</button>`;
+ } else {
+  const rid=valgt.id,f=geo.features.find(x=>x.properties.region_id===rid).properties,r=rtal.find(x=>x.region_id===rid&&x.stof===s);
+  const liste=anl.filter(a=>a.region_id===rid&&val(a.anlaeg_id,s)!=null).sort((a,b)=>val(b.anlaeg_id,s)-val(a.anlaeg_id,s));
+  const span=r?(r.max-r.min)||1:1,pos=v=>r?((v-r.min)/span*100):50;
+  box.innerHTML=`<h3>Region ${f.navn}</h3><div class="under">${liste.length} renseanlæg i data</div>
+  <dl><dt>Antal grupperinger</dt><dd>${f.antal_grupperinger}</dd></dl>
+  ${r?`<div class="felt-titel" style="margin-top:6px">Spredning: ${s}</div>
+  <div class="spred" aria-hidden="true"><div class="akse"></div><div class="med" style="left:${pos(r.median)}%" title="Median ${fmt(r.median)}"></div>
+   ${liste.map(a=>`<div class="p" style="left:${pos(val(a.anlaeg_id,s))}%" title="${a.navn}: ${fmt(val(a.anlaeg_id,s))}" data-anlaeg="${a.anlaeg_id}"></div>`).join('')}</div>
+  <div class="spred-akse"><span>${fmt(r.min)}</span><span>median ${fmt(r.median)}</span><span>${fmt(r.max)}</span></div>
+  <div class="enhed">${ENHED}</div>`:''}
+  <ul class="liste">${liste.map(a=>`<li data-anlaeg="${a.anlaeg_id}"><span>${a.navn}</span><strong>${fmt(val(a.anlaeg_id,s))}</strong></li>`).join('')}</ul>
+  <p class="fodnote">Antallet af grupperinger og spildevandsmålingerne er indsamlet uafhængigt af hinanden og kan ikke sammenholdes.</p>
+  <button class="rydt" data-ryd>Ryd valg</button>`;
+ }
+}
+$('info').addEventListener('click',e=>{const t=e.target.closest('[data-anlaeg],[data-region],[data-ryd]');if(!t)return;
+ if(t.dataset.anlaeg)vaelg('anlaeg',t.dataset.anlaeg);else if(t.dataset.region)vaelg('region',+t.dataset.region);else{vaelg(null,null);tilpas();}});
+map.on('click',()=>{if(valgt)vaelg(null,null)});
+
+function tabel(){const s=sel.value;
+ $('tabel-vis').innerHTML='<table><caption>Regioner</caption><thead><tr><th>Region</th><th>Antal grupperinger</th></tr></thead><tbody>'+
+ geo.features.map(f=>`<tr><td>${f.properties.navn}</td><td class="n">${f.properties.antal_grupperinger}</td></tr>`).join('')+'</tbody></table>'+
+ `<table><caption>Renseanlæg: ${s} (${ENHED})</caption><thead><tr><th>Anlæg</th><th>By</th><th>Region</th><th>Værdi</th></tr></thead><tbody>`+
+ anl.filter(a=>val(a.anlaeg_id,s)!=null).sort((a,b)=>val(b.anlaeg_id,s)-val(a.anlaeg_id,s)).map(a=>`<tr><td>${a.navn}</td><td>${a.by}</td><td>${regNavn[a.region_id]}</td><td class="n">${fmt(val(a.anlaeg_id,s))}</td></tr>`).join('')+'</tbody></table>';}
+
+sel.onchange=()=>{q.set('stof',sel.value);history.replaceState(null,'','?'+q);tegn();tabel();visInfo();};
+$('lag-sw').onchange=e=>{e.target.checked?map.addLayer(sw):map.removeLayer(sw);legende()};
+$('lag-hm').onchange=e=>{e.target.checked?map.addLayer(hm):map.removeLayer(hm);legende()};
+
+// Faner
+const faner=[['fane-kort','kort-vis'],['fane-tabel','tabel-vis']];
+faner.forEach(([b,p])=>$(b).onclick=()=>{faner.forEach(([b2,p2])=>{$(b2).setAttribute('aria-selected',b2===b);$(p2).hidden=b2!==b});if(b==='fane-kort')map.invalidateSize();});
+
+// Om data
+$('om-tekst').innerHTML=`<p>${T('spildevand_forklaring')}</p><p>${T('grupperinger_forklaring')}</p><p>${T('fortolkning')}</p>
+ <h3 style="font-size:18px;margin-top:14px">Kilder</h3>
+ <p>Christian Lindholst, Charlotte Uggerhøj Andersen og Lambert Kristiansen Sørensen, <em>National kortlægning af rusmidler i spildevand fra danske byer</em> (Institut for Retsmedicin, Aarhus Universitet, 2025); Christian Lindholst m.fl., samme titel (2026).</p>
+ <p>Grupperinger: Det Kriminologiske Observatoriums kodning af nyhedsdækning.</p>
+ <p class="fodnote">Datadato: ${ver.datadato}. Version: ${ver.kodningsversion}.</p>`;
+$('om-knap').onclick=()=>$('om').showModal();
+
+tegn();tabel();visInfo();
 })();
