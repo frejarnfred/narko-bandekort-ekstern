@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narko-bandekort – Det Kriminologiske Observatorium</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><span class="logo">[KU-logo]</span><h1>Spildevand og grupperinger i Danmark</h1>
+<div>Københavns Universitet · Det Kriminologiske Observatorium</div></header>
+<div class="udkast" id="udkast" role="note"></div>
+<main>
+<section class="panel" aria-label="Kontrolpanel">
+ <div><label for="stof">Stof (ét ad gangen)</label><select id="stof"></select></div>
+ <fieldset><legend>Lag</legend>
+  <button id="lag-sw" aria-pressed="true">Spildevand</button>
+  <button id="lag-hm" aria-pressed="true">Antal grupperinger</button></fieldset>
+ <div><strong>Antal grupperinger pr. region</strong><ul class="skala" id="skala"></ul></div>
+ <div id="info" aria-live="polite"><p>Klik på et renseanlæg eller en region.</p></div>
+ <p class="fast" id="fortolkning"></p>
+</section>
+<section aria-label="Kort"><div id="map" role="application" aria-label="Kort over Danmarks fem regioner og 29 renseanlæg"></div>
+<p class="fast" id="forklaring"></p></section>
+</main>
+<section id="tabeller" aria-label="Tabelvisning"><h2>Tabelvisning</h2><div id="tab"></div></section>
+<footer id="bund"></footer>
+<script src="vendor/leaflet/leaflet.js"></script><script src="app.js"></script>
+</body></html>
