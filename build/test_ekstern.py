@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Accepttest (10.6). Brug: python3 test_ekstern.py <site/data>"""
+"""Accepttest (10.6). Brug: python3 test_ekstern.py <docs/data>"""
 import sys,json,os,re
 D=sys.argv[1]; L=lambda f:json.load(open(os.path.join(D,f),encoding='utf-8'))
 ALLOW={'anlaeg.json':{'anlaeg_id','navn','by','region_id','lat','lon','visning_lat','visning_lon'},

@@ -164,7 +164,7 @@ dump('maalinger.json', maalinger)
 dump('regionstal.json', regionstal)
 dump('anlaegsplacering.json', placering)
 dump('version.json', dict(datadato=datetime.date.today().isoformat(), kodningsversion='Opdateret Excel (NR kildegrundlag, 459 rækker)'))
-# tekster.json skrives manuelt af jer (godkendte tekster); udkast ligger i site/data/tekster.json
+# tekster.json skrives manuelt af jer (godkendte tekster); udkast ligger i docs/data/tekster.json
 print('antal grupperinger pr. region:', counts, '| trin:', intervaller)
 print('log (interne, ikke i udgivelsen):'); [print(' ', l) for l in sorted(set(log))]
 open(os.path.join(os.path.dirname(OUT.rstrip('/')) or '.', 'build_log.txt'), 'w').write('\n'.join(sorted(set(log))))

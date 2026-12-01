@@ -1,4 +1,4 @@
 # Narko-bandekort, ekstern udgave
-Mappen `site/` er den statiske side (Leaflet og skrifttyper ligger lokalt, ingen eksterne kald).
-`build/build.py` bygger datafilerne i `site/data/` fra jeres Excel og GeoJSON; `build/test_ekstern.py` er accepttesten.
+Mappen `docs/` er den statiske side (hedder docs, fordi GitHub Pages udgiver den mappe) (Leaflet og skrifttyper ligger lokalt, ingen eksterne kald).
+`build/build.py` bygger datafilerne i `docs/data/` fra jeres Excel og GeoJSON; `build/test_ekstern.py` er accepttesten.
 Rå Excel-data hører ikke hjemme i dette repo (S2). Tekster og tal skal godkendes, før siden publiceres.
