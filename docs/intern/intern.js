@@ -15,11 +15,9 @@ window.NB_udvid=async(type,id,box,stof)=>{
  const navne=d.region_grupper[reg]||[];
  const omt=n=>d.kilder.filter(k=>k.grupper.includes(n)&&k.regioner.includes(reg)).length;
  const liste=navne.map(n=>({n,o:omt(n),g:G[n]})).sort((a,b)=>b.o-a.o);
- const noter=d.noter.filter(x=>x.regioner.includes(reg));
  const html=`<div class="intern-blok"><div class="felt-titel">Grupperinger omtalt i Region ${esc(reg)} (${liste.length})</div>
   <ul class="liste grp">${liste.map(x=>`<li data-grp="${esc(x.n)}" class="${x.g&&x.g.datastyrke==='Lav'?'lav':''}"><span>${esc(x.n)}</span><span class="tal-s">${x.o} omtaler her · <b class="nr-pct">${x.g?pct(x.g.narkorelevans):'–'}</b> narkorel.</span></li>`).join('')}</ul>
   <div id="grp-boks"></div>
-  ${noter.length?`<details class="noter"><summary>Noter fra kodningen (${noter.length})</summary>${noter.map(x=>`<p><b>${esc(x.by)}</b>: ${esc(x.tekst)}</p>`).join('')}</details>`:''}
   <p class="fodnote">Narkorel. = narkorelevans nationalt (narkorelaterede kilder ÷ alle kilder for grupperingen). Lav datastyrke (under 5 kilder nationalt) er nedtonet. ${FORT}</p></div>`;
  box.insertAdjacentHTML('beforeend',html);
  box.querySelectorAll('[data-grp]').forEach(li=>li.onclick=e=>{e.stopPropagation();boks(li.dataset.grp,reg,box)});

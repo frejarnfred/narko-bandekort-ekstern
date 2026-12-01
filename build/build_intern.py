@@ -88,7 +88,7 @@ top3 = {k: [s for _, s in sorted(v, reverse=True)[:3]] for k, v in top3.items()}
 
 metode = [dict(emne=r[0], tekst=r[1]) for r in list(wb['NR metode'].iter_rows(values_only=True))[1:] if r[0]]
 
-ud = dict(grupper=grupper, kilder=list(kilder.values()), noter=noter, region_top3=top3, metode=metode,
+ud = dict(grupper=grupper, kilder=list(kilder.values()), region_top3=top3, metode=metode,
           region_grupper={k: sorted(v, key=str.lower) for k, v in B['regs_groups'].items()})
 with open(os.path.join(OUT, 'intern.json'), 'w', encoding='utf-8') as fh:
     json.dump(ud, fh, ensure_ascii=False, separators=(',', ':'))
