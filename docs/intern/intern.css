@@ -41,3 +41,11 @@
 .k-meta{font-size:12px;color:var(--graa)}
 .kilde details{margin-top:6px;font-size:13px}.kilde summary{cursor:pointer;color:var(--rod)}
 .kilde blockquote{margin:6px 0 0;padding-left:10px;border-left:3px solid var(--r200);white-space:pre-line}
+
+.rel-h{font-size:20px;margin:18px 0 4px}
+.tbl.rel td.note{font-size:12px;color:var(--graa)}
+.rtype{font-size:11px;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.rtype.konflikt{background:var(--rod);color:#fff}
+.rtype.alliance{background:var(--r200);color:var(--sort)}
+.rtype.stoette{background:var(--r100);color:var(--sort);border:1px solid var(--r200)}
+.rtype.overlap{background:#EEE;color:var(--sort)}

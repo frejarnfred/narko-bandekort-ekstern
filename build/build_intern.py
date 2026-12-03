@@ -88,7 +88,23 @@ top3 = {k: [s for _, s in sorted(v, reverse=True)[:3]] for k, v in top3.items()}
 
 metode = [dict(emne=r[0], tekst=r[1]) for r in list(wb['NR metode'].iter_rows(values_only=True))[1:] if r[0]]
 
-ud = dict(grupper=grupper, kilder=list(kilder.values()), region_top3=top3, metode=metode,
+# --- Relationer (build/relationer.csv): alliancer, konflikter, støtte og overlap, kodet ud fra citaterne
+import csv
+relationer, navne = [], {g['navn'] for g in grupper}
+rel_fil = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'relationer.csv')
+for r in csv.DictReader(open(rel_fil, encoding='utf-8'), delimiter=';'):
+    a, b = r['gruppe_a'].strip(), r['gruppe_b'].strip()
+    for n in (a, b):
+        if n not in navne: sys.exit(f'relationer.csv: ukendt gruppering {n!r}')
+    ids = [int(x) for x in r['kilderaekker'].split(',') if x.strip()]
+    for i in ids:
+        k = kilder.get(i)
+        if not k: sys.exit(f'relationer.csv: kilderække {i} findes ikke')
+        if not (a in k['grupper'] and b in k['grupper']):
+            print(f'ADVARSEL relationer.csv: kilde {i} er ikke kodet med både {a} og {b} ({k["grupper"]})')
+    relationer.append(dict(a=a, b=b, type=r['type'].strip(), kilder=ids, note=r['note'].strip()))
+
+ud = dict(relationer=relationer, grupper=grupper, kilder=list(kilder.values()), region_top3=top3, metode=metode,
           region_grupper={k: sorted(v, key=str.lower) for k, v in B['regs_groups'].items()})
 with open(os.path.join(OUT, 'intern.json'), 'w', encoding='utf-8') as fh:
     json.dump(ud, fh, ensure_ascii=False, separators=(',', ':'))

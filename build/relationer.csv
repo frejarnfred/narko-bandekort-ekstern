@@ -1,0 +1,32 @@
+gruppe_a;gruppe_b;type;kilderaekker;note
+LTF;Hells Angels;konflikt;10,21,26,69,106,142,145,169,182,184,185,188,190,192,194,195,199,201,205,209,214,217,222,226,227,240,243,247,254,255,257,271,274,277,296;Konflikt siden sommeren 2023 (kidnapningsforsøg på Nørrebro) – kilde 106: politiet vurderer konflikten som forbi
+LTF;NNV;konflikt;16,19,26,29,31,74,75,166,170,220,231,232,233;Langvarig konflikt («arvefjender») – kilde 31 og 220: tidligere NNV-medlemmer forsøgte at forhandle fred
+LTF;Unknown Team;konflikt;24,31,34,79,106,127,197,283,285,288;Kilde 285: udløst af et parti hash, som netværket mener LTF har stjålet
+LTF;Comanches;konflikt;58,63,64,111,114,124,136,186,229;Herning, Aalborg/Vodskov og Brøndby
+LTF;Korsløkkegruppen;konflikt;54,66,72,91,112,133;Odense – brandbombe i Korsløkkeparken 1. februar
+LTF;NBV;konflikt;66;NBV «rører på sig efter en række anholdelser af deres modstandere i LTF»
+LTF;Husum-gruppen;konflikt;90,101,103,282;«Dødsfjender»
+LTF;Sydkystgruppen;konflikt;131,196;Dobbeltdrab i Kalundborg 2020
+LTF;Satudarah;konflikt;287;Drab som led i konflikt mellem personer tilknyttet LTF og Satudarah
+GT;A12;konflikt;6,12,27,51,62,160,272,279;Aalborg/Nørresundby – kilde 6: konflikter i narkohandlen
+NNV;Bandidos;konflikt;88,117,191,193,273;Konflikt i 2021 (Operation Blast)
+Hells Angels;Bandidos;konflikt;99,259;Historisk rivalisering (Den Store Nordiske Rockerkrig) – kilde 259: «normalt rivaler», men fælles demonstration
+Husum-gruppen;Tingbjerg 202;konflikt;90;Skuddrab som led i konflikt mellem Husum-gruppen og den LTF-relaterede Tingbjerg-gruppe
+Comanches;Unknown Team;konflikt;283;Konflikt i foråret ifølge B.T.
+NBV;Bøgetorvsgruppen;konflikt;70;Skudopgør sommeren 2020
+NBV;VO;konflikt;132;Konflikt efter bombesprængning, Odense
+NBV;9Hunna;konflikt;48,270;Kilde 270: overfald fra «den rivaliserende bande NBV» på personer, man troede var tilknyttet 9hunna
+Nord-gruppen;Øst-gruppen;konflikt;56;Herning, ifølge NSK
+LGP;MV;konflikt;129,144;Holbæk, 2023–2024
+Brabrandgruppen;Trillegården;konflikt;134;Bandekrig mellem rivaliserende grupper i Brabrand, Trillegården og Rosenhøj
+Brabrandgruppen;Rosenhøj;konflikt;134;Som ovenfor
+Trillegården;Rosenhøj;konflikt;134;Som ovenfor
+NNV;Hells Angels;alliance;16,77,90;Kilde 16: «hvor tæt den genopstandne NNV-bande er på Hells Angels» – kilde 77: NNV-leder blev HA-medlem
+NNV;Husum-gruppen;alliance;90,101;«Husum-gruppen har i årevis været allieret med NNV»
+LTF;Tingbjerg 202;alliance;90,143;Tingbjerg-gruppen var i mange år en del af LTF («LTF-relaterede»)
+LTF;Brabrandgruppen;alliance;223;«Broderskab med Brabrand-bande» – fælles møder ifølge politiets efterretningsenhed
+Hells Angels;AK81;støtte;87,274;AK81 er støttegruppe til Hells Angels
+Bandidos;Immortals MC;støtte;151;Officiel støtteklub til Bandidos MC (Inmortales MC)
+LTF;9Hunna;overlap;81,135;9hunna har nedlagt sig selv – tidligere leder og medlemmer er nu en del af LTF
+Unknown Team;NNV;overlap;127;Overlap af folk fra den nu nedlagte NNV-gruppe i Unknown Team og HA's Copenhagen-afdeling
+Unknown Team;Hells Angels;overlap;127;Som ovenfor

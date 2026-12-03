@@ -29,6 +29,8 @@ function boks(n,reg,box){
   <dl><dt>Omtaler (nationalt)</dt><dd>${g.omtaler}</dd><dt>Narkorelaterede</dt><dd>${g.narko}</dd>
   <dt>Narkorelevans (nationalt)</dt><dd>${pct(g.narkorelevans)}</dd><dt>Datastyrke</dt><dd>${g.datastyrke}</dd>
   <dt>Top 3 stoffer i regionen</dt><dd>${(d.region_top3[reg]||[]).join(', ')}</dd></dl>
+  ${(()=>{const l=d.relationer.filter(r=>r.a===n||r.b===n);const k=l.filter(r=>r.type==='konflikt').map(r=>r.a===n?r.b:r.a),a=l.filter(r=>r.type!=='konflikt').map(r=>r.a===n?r.b:r.a);
+   return l.length?`<dl>${k.length?`<dt>I konflikt med</dt><dd>${k.map(esc).join(', ')}</dd>`:''}${a.length?`<dt>Allierede/støtte</dt><dd>${a.map(esc).join(', ')}</dd>`:''}</dl>`:''})()}
   <button class="rydt" data-profil="${esc(n)}">Åbn profil</button> · <button class="rydt" data-kilder="${esc(n)}" data-reg="${esc(reg)}">Kilder i regionen</button></div>`;
  box.querySelector('[data-profil]').onclick=e=>{e.stopPropagation();profil(n)};
  box.querySelector('[data-kilder]').onclick=e=>{e.stopPropagation();visKilder({grp:n,reg})};
@@ -46,11 +48,29 @@ function hierarki(){
  <table class="tbl"><thead><tr><th>Gruppering</th><th>Omtaler</th><th>Narkorel.</th><th>Narkorelevans</th><th>Datastyrke</th><th>Regioner</th></tr></thead>
  <tbody>${hoej.map(rk).join('')}</tbody>
  <tbody class="oevrige"><tr><th colspan="6">Øvrige med lav datastyrke (under 5 kilder) – sammenlign ikke uden forbehold</th></tr>${lav.map(rk).join('')}</tbody></table>
+ <h2 style="margin-top:24px">Alliancer og konflikter</h2>
+ <p class="fodnote">Kodet ud fra citaterne i kilderne: en relation er kun med, når en kilde selv beskriver den, og kun kilder kodet med begge grupperinger tæller. Klik på antallet for at se kilderne.</p>
+ ${relTabel(d.relationer,null)}
+ <p><button class="knap" id="csv-rel">Eksportér relationer (CSV)</button></p>
  <div class="faldgruber"><h3>Faldgruber</h3><p>${FORT}</p>${d.metode.map(m=>`<p><b>${esc(m.emne)}.</b> ${esc(m.tekst)}</p>`).join('')}</div>
  <p><button class="knap" id="csv-grp">Eksportér grupperinger (CSV)</button> <button class="knap" id="csv-reg">Eksportér antal pr. region (CSV)</button></p></div>`;
- $('grp-vis').querySelectorAll('[data-profil]').forEach(tr=>tr.onclick=()=>profil(tr.dataset.profil));
+ $('grp-vis').querySelectorAll('tr[data-profil]').forEach(tr=>tr.onclick=()=>profil(tr.dataset.profil));
+ bindRel($('grp-vis'));
+ $('csv-rel').onclick=()=>csv('relationer.csv',['gruppe_a','gruppe_b','type','antal_kilder','kilderaekker','note'],d.relationer.map(r=>[r.a,r.b,r.type,r.kilder.length,r.kilder.join(','),r.note]));
  $('csv-grp').onclick=()=>csv('grupperinger.csv',['gruppering','omtaler','narkorelaterede','narkorelevans_pct','datastyrke','regioner'],d.grupper.map(g=>[g.navn,g.omtaler,g.narko,g.narkorelevans,g.datastyrke,Object.entries(g.regioner).map(([r,n])=>r+':'+n).join('; ')]));
  $('csv-reg').onclick=()=>csv('grupperinger_pr_region.csv',['region','antal_grupperinger','grupperinger'],Object.entries(d.region_grupper).map(([r,l])=>[r,l.length,l.join('; ')]));
+}
+const TYPER={konflikt:'Konflikt',alliance:'Alliance','støtte':'Støtteklub',overlap:'Fælles medlemmer'};
+function relTabel(l,n){
+ if(!l.length)return '<p class="mangler">Ingen relationer beskrevet i kilderne.</p>';
+ const ord=['konflikt','alliance','støtte','overlap'];l=[...l].sort((x,y)=>ord.indexOf(x.type)-ord.indexOf(y.type)||y.kilder.length-x.kilder.length);
+ return `<table class="tbl rel"><thead><tr><th>Type</th><th>${n?'Gruppering':'Grupperinger'}</th><th>Kilder</th><th>Note</th></tr></thead><tbody>${l.map(r=>{const m=n?(r.a===n?r.b:r.a):null;
+  return `<tr><td><span class="rtype ${r.type==='støtte'?'stoette':r.type}">${TYPER[r.type]||r.type}</span></td><td>${n?`<button class="rydt" data-profil-rel="${esc(m)}">${esc(m)}</button>`:`<button class="rydt" data-profil-rel="${esc(r.a)}">${esc(r.a)}</button> – <button class="rydt" data-profil-rel="${esc(r.b)}">${esc(r.b)}</button>`}</td>
+  <td class="n"><button class="rydt" data-ids="${r.kilder.join(',')}">${r.kilder.length}</button></td><td class="note">${esc(r.note)}</td></tr>`}).join('')}</tbody></table>`;
+}
+function bindRel(el){
+ el.querySelectorAll('[data-profil-rel]').forEach(b=>b.onclick=e=>{e.stopPropagation();profil(b.dataset.profilRel)});
+ el.querySelectorAll('[data-ids]').forEach(b=>b.onclick=e=>{e.stopPropagation();visKilder({ids:b.dataset.ids.split(',').map(Number)})});
 }
 function profil(n){
  const g=G[n];if(!g)return;fane('fane-grp');
@@ -61,16 +81,17 @@ function profil(n){
  <dl><dt>Omtaler pr. region</dt><dd>${Object.entries(g.regioner).map(([r,c])=>`${esc(r)} (${c})`).join(', ')||'–'}</dd>
  <dt>Hyppigste måleområder</dt><dd>${esc(g.hyppigste_omraader)||'–'}</dd>
  ${g.bemaerkning?`<dt>Bemærkning</dt><dd>${esc(g.bemaerkning)}</dd>`:''}
- <dt>Alliancer og konflikter</dt><dd class="mangler">Ikke kodet i regnearket endnu</dd>
  <dt>Sammenfattende tekst</dt><dd class="mangler">Skrives og godkendes af forskerne</dd></dl>
- <button class="knap" id="pk">Vis de ${ks.length} kilder</button></div>`;
+ <button class="knap" id="pk">Vis de ${ks.length} kilder</button>
+ <h3 class="rel-h">Relationer til andre grupperinger</h3>${relTabel(d.relationer.filter(r=>r.a===n||r.b===n),n)}</div>`;
+ bindRel($('profil'));
  $('pk').onclick=()=>visKilder({grp:n});
  $('grp-vis').scrollTop=0;
 }
 
 // --- Kildeliste med filtre (F5.1–F5.3) og CSV (F5.4)
-let F={grp:'',reg:'',fra:'',til:'',narko:'',flag:false,q:''};
-function visKilder(f){F=Object.assign({grp:'',reg:'',fra:'',til:'',narko:'',flag:false,q:''},f||{});kilderSide();fane('fane-kilder')}
+let F={grp:'',reg:'',fra:'',til:'',narko:'',flag:false,q:'',ids:null};
+function visKilder(f){F=Object.assign({grp:'',reg:'',fra:'',til:'',narko:'',flag:false,q:'',ids:null},f||{});kilderSide();fane('fane-kilder')}
 function kilderSide(){
  const aar=[...new Set(d.kilder.map(k=>(k.publiceret||'').slice(0,4)).filter(Boolean))].sort();
  const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
@@ -88,18 +109,19 @@ function kilderSide(){
  $('f-flag').onchange=e=>{F.flag=e.target.checked;res()};
  res();
 }
-function filtrer(){const q=F.q.toLowerCase();return d.kilder.filter(k=>(!F.grp||k.grupper.includes(F.grp))&&(!F.reg||k.regioner.includes(F.reg))
+function filtrer(){const q=F.q.toLowerCase();return d.kilder.filter(k=>(!F.ids||F.ids.includes(k.id))&&(!F.grp||k.grupper.includes(F.grp))&&(!F.reg||k.regioner.includes(F.reg))
  &&(!F.fra||(k.publiceret||'')>=F.fra)&&(!F.til||(k.publiceret||'').slice(0,4)<=F.til)&&(!F.narko||(F.narko==='ja')===k.narko)&&(!F.flag||k.flag.length)
  &&(!q||(k.titel+' '+k.sted+' '+k.citat+' '+k.medie).toLowerCase().includes(q))).sort((a,b)=>(b.publiceret||'').localeCompare(a.publiceret||''))}
 function res(){
  const l=filtrer();
- $('k-res').innerHTML=`<p class="fodnote">${l.length} af ${d.kilder.length} kilder · <button class="rydt" id="csv-k">Eksportér udvalget (CSV)</button></p>
+ $('k-res').innerHTML=`<p class="fodnote">${F.ids?`Viser kilderne bag én relation · <button class="rydt" id="ryd-ids">Vis alle</button> · `:''}${l.length} af ${d.kilder.length} kilder · <button class="rydt" id="csv-k">Eksportér udvalget (CSV)</button></p>
  <div class="kort-liste">${l.map(k=>`<article class="kilde">
   <div class="k-top"><span class="k-dato">${k.publiceret||'uden dato'}</span>${k.narko?'<span class="tag narko">Narkorelateret</span>':''}${k.flag.map(f=>`<span class="tag flag">${esc(f)}</span>`).join('')}</div>
   <h4>${k.url?`<a href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">${esc(k.titel||'(uden titel)')}</a>`:esc(k.titel||'(uden titel)')}</h4>
   <div class="k-meta">${esc(k.medie||'')} · ${esc(k.sted||'ukendt sted')}${k.regioner.length?' ('+k.regioner.join(', ')+')':''} · ${k.grupper.map(esc).join(', ')||'ingen kodet gruppering'}</div>
   ${k.citat?`<details><summary>Citat</summary><blockquote>${esc(k.citat)}</blockquote></details>`:''}
  </article>`).join('')}</div>`;
+ if($('ryd-ids'))$('ryd-ids').onclick=()=>{F.ids=null;res()};
  $('csv-k').onclick=()=>csv('kilder_udvalg.csv',['raekke','publiceret','set','titel','medie','url','sted','regioner','grupperinger','narkorelateret','flag'],
   l.map(k=>[k.id,k.publiceret,k.set,k.titel,k.medie,k.url,k.sted,k.regioner.join('; '),k.grupper.join('; '),k.narko?'Ja':'Nej',k.flag.join('; ')]));
 }
