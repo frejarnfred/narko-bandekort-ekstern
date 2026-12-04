@@ -74,24 +74,32 @@ for r in list(wb['NR Aliaser'].iter_rows(values_only=True))[1:]:
         raw = raw.strip()
         if raw: alias.setdefault(raw.lower(), std)
 
-# --- Grupperinger pr. region (kildegrundlag: alle byer)
+# --- Grupperinger pr. region: kolonne E ("Gruppering") i arket grupperinger (besluttet af Frej 4/12-2026).
+# Hver by (også byer uden renseanlæg) placeres i en region; navnene normaliseres med arket NR Aliaser.
+# Rettelser af stavemåder, der ikke står i NR Aliaser, ligger i KOL_E_RETTELSER og logges.
+KOL_E_RETTELSER = {'comanhes': 'Comanches', 'ha': 'Hells Angels', 'ukendt bande': 'Ukendt/ikke navngivet',
+                   'immortals mc': 'Immortals MC', 'black army': 'Black Army', 'mv': 'MV'}
+KOL_E_UDELADT = {'støtte gruppe til ha'}   # ikke navngivet gruppering (Hørsholm); tælles ikke
+BY_REGION_EKSTRA = {'nykøbing falster': 'Sjælland', 'hørsholm': 'Hovedstaden', 'roskilde': 'Sjælland'}
 regs_groups = {r: set() for r in REG}
-for r in list(wb['NR kildegrundlag'].iter_rows(values_only=True))[1:]:
-    g, place = r[0], r[2]
-    if not g or not place: continue
-    gstd = alias.get(g.strip().lower())
-    if not gstd:
-        log.append(f'ukendt gruppering: {g!r}'); continue
-    found = False
-    for c in clean(place):
-        reg = CITY_REGION.get(c)
-        if not reg:
-            c2 = re.sub(r'\s+[a-zæøå]{1,2}$', '', c)  # fx "århus v", "københavn nv"
-            reg = CITY_REGION.get(c2)
-        if reg:
-            regs_groups[reg].add(gstd); found = True
-        else:
-            log.append(f'by uden region: {c!r}')
+kol_e = []
+for r in list(wb['grupperinger'].iter_rows(values_only=True))[1:]:
+    by, celle = r[0], r[4]
+    if not by or not celle: continue
+    byer = [c for c in clean(str(by).replace(',', ';'))]
+    reg = None
+    for c in byer:
+        reg = CITY_REGION.get(c) or CITY_REGION.get(re.sub(r'\s+[a-zæøå]{1,2}$', '', c)) or BY_REGION_EKSTRA.get(c)
+        if reg: break
+    if not reg: log.append(f'grupperinger kol. E: by uden region: {by!r}'); continue
+    for g in re.split(r'[;,/\n]', re.sub(r'\(.*?\)', ' ', str(celle))):
+        g = g.strip()
+        if not g: continue
+        if g.lower() in KOL_E_UDELADT: log.append(f'grupperinger kol. E: udeladt {g!r} ({by})'); continue
+        gstd = alias.get(g.lower()) or KOL_E_RETTELSER.get(g.lower())
+        if not gstd: log.append(f'grupperinger kol. E: ukendt gruppering {g!r} ({by})'); continue
+        if gstd.lower() != g.lower() and g.lower() not in alias: log.append(f'grupperinger kol. E: {g!r} -> {gstd}')
+        regs_groups[reg].add(gstd); kol_e.append((str(by).strip(), reg, gstd))
 EXCL = set(os.environ.get('EXCL','').split('|')) - {''}
 counts = {r: len(s - EXCL) for r, s in regs_groups.items()}
 
