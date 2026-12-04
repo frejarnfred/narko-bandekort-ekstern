@@ -158,11 +158,18 @@ const faner=[...document.querySelectorAll('[role=tab]')].map(b=>[b.id,b.getAttri
 faner.forEach(([b,p])=>$(b).onclick=()=>{faner.forEach(([b2,p2])=>{$(b2).setAttribute('aria-selected',b2===b);$(p2).hidden=b2!==b});if(b==='fane-kort')map.invalidateSize();});
 
 // Om data
-$('om-tekst').innerHTML=`<p>${T('spildevand_forklaring')}</p><p>${T('grupperinger_forklaring')}</p><p>${T('fortolkning')}</p>
- <h3 style="font-size:18px;margin-top:14px">Kilder</h3>
- <p>Christian Lindholst, Charlotte Uggerhøj Andersen og Lambert Kristiansen Sørensen, <em>National kortlægning af rusmidler i spildevand fra danske byer</em> (Institut for Retsmedicin, Aarhus Universitet, 2025); Christian Lindholst m.fl., samme titel (2026).</p>
- <p>Grupperinger: Det Kriminologiske Observatoriums kodning af nyhedsdækning.</p>
- <p>Bornholm er ikke vist på kortet, da der hverken er spildevandsmålinger eller omtalte grupperinger derfra. Øen indgår fortsat i Region Hovedstaden.</p>
+$('om-tekst').innerHTML=`<section class="om-lag"><h3>Kortlag 1: Spildevand (renseanlæg)</h3>
+ <p>${T('spildevand_forklaring')}</p>
+ <p class="note"><b>Note:</b> Figuren viser medianværdierne for stofmængder målt på hhv. hverdage (n = 5), weekender (n = 2) og hele ugen (n = 7). Værdierne i tabellen er angivet som mg stof pr. 1.000 personer pr. døgn. For nogle stoffer er målingen foretaget på en metabolit og ikke på selve stoffet.</p>
+ <p class="kilde"><b>Kilde:</b> Institut for Retsmedicin – Retskemisk, Aarhus Universitet.</p>
+ <p class="kilde"><b>Kilde:</b> Lindholst, C., Andersen, C.U., Pedersen, A.R. og Sørensen, L.K. 2026. <em>National kortlægning af rusmidler i spildevand fra danske byer.</em> Aarhus Universitet, Institut for Retsmedicin.</p>
+ <p class="kilde"><b>Kilde:</b> Lindholst, C., Andersen, C.U. og Sørensen, L.K. 2025. <em>National kortlægning af rusmidler i spildevand fra danske byer.</em> Aarhus Universitet, Institut for Retsmedicin.</p></section>
+ <section class="om-lag"><h3>Kortlag 2: Grupperinger (regioner)</h3>
+ <p>${T('grupperinger_forklaring')}</p>
+ <p class="kilde"><b>Kilde:</b> Det Kriminologiske Observatoriums kodning af nyhedsdækning.</p></section>
+ <section class="om-lag"><h3>Læsning af kortet</h3>
+ <p>${T('fortolkning')}</p>
+ <p>Bornholm er ikke vist på kortet, da der hverken er spildevandsmålinger eller omtalte grupperinger derfra. Øen indgår fortsat i Region Hovedstaden.</p></section>
  <p class="fodnote">Datadato: ${ver.datadato}. Version: ${ver.kodningsversion}.</p>`;
 $('om-knap').onclick=()=>$('om').showModal();
 

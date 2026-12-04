@@ -134,3 +134,9 @@ dialog p{margin:0 0 10px}
  .hint{bottom:auto;top:auto;display:none}
  .skuffe{top:auto;left:0;width:auto;max-width:none;max-height:62%;border-left:0;border-top:1px solid var(--linje);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);transform:translateY(105%)}
 }
+
+.om-lag{border-top:1px solid var(--linje);padding-top:12px;margin-top:12px}
+.om-lag h3{font-size:19px;margin-bottom:6px}
+.om-lag .note{font-size:13px;background:var(--flade);border-left:3px solid var(--r200);padding:8px 10px}
+.om-lag .kilde{font-size:13px;color:var(--graa);margin:4px 0}
+dialog{max-height:85vh;overflow:auto}
