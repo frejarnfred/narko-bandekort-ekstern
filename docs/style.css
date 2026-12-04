@@ -15,6 +15,9 @@ button,select,input{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--linje);flex-wrap:wrap}
 .titel h1{font-size:22px;line-height:1.15}
 .afsender{font-size:12px;color:var(--graa)}
+.logoer{display:flex;align-items:center;gap:18px;margin-top:6px}
+.logoer img{display:block;height:34px;width:auto}
+.logoer .logo-obel{height:30px}
 .faner{display:flex;gap:4px;align-items:center}
 .faner button{border:1px solid var(--linje);background:#fff;padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px}
 .faner button[aria-selected=true]{background:var(--rod);border-color:var(--rod);color:#fff}
@@ -115,6 +118,9 @@ dialog p{margin:0 0 10px}
 @media(max-width:760px){
  .titel h1{font-size:18px}
  .afsender{display:none}
+ .logoer{gap:12px;margin-top:4px}
+ .logoer img{height:24px}
+ .logoer .logo-obel{height:21px}
  .vaerktoej{top:8px;left:8px;right:8px;gap:10px;padding:6px 10px}
  .vaerktoej select{flex:1 1 calc(100% - 60px);min-width:0}
  .leaflet-control-zoom{display:none}
