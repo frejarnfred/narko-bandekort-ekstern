@@ -8,7 +8,7 @@ const T=k=>(tekst.find(t=>t.noegle===k)||{}).tekst||'';
 
 // Dæmpet, sekventiel skala i KU's røde tema (lys til mellem), så kortet ikke bliver for kontrastfyldt
 const FARVER=['#F6EEEF','#EEDCDF','#E4C7CB','#D8AFB5','#C9959D'], NUL='#F1F1F1';
-const fmt=n=>n==null?'–':n.toLocaleString('da-DK',{maximumFractionDigits:n<1?2:1});
+const fmt=n=>n==null?'–':n.toLocaleString('da-DK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ENHED='mg pr. 1.000 personer pr. døgn';
 
 const stoffer=[...new Set(maal.map(m=>m.stof))].sort((a,b)=>a.localeCompare(b,'da'));
