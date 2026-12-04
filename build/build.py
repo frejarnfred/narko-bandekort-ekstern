@@ -117,6 +117,17 @@ for r in list(wb['grupperinger'].iter_rows(values_only=True))[1:]:
             coord[pid] = (float(r[2]), float(r[3])); log.append(f'koordinat for {navn} hentet fra arket grupperinger')
 for pid in [v[0] for v in PLANTS.values()]:
     if pid not in coord: sys.exit(f'Mangler koordinater for {pid}')
+# Rettelser til arket stoffer (build/rettelser_stoffer.csv): værdier kontrolleret mod SST. Rettelsen bruges kun,
+# hvis Excel stadig har den gamle værdi; er arket allerede rettet, bruges arket.
+import csv as _csv
+_rf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rettelser_stoffer.csv')
+if os.path.exists(_rf):
+    for r in _csv.DictReader(open(_rf, encoding='utf-8'), delimiter=';'):
+        pid = PLANTS[r['excel_by']][0]; nu = meas[r['stof']].get(pid)
+        if nu is not None and abs(nu - float(r['excel_vaerdi'])) < 1e-9:
+            meas[r['stof']][pid] = float(r['rettet_vaerdi']); log.append(f"rettet {r['stof']} {r['excel_by'].strip()}: {nu} -> {r['rettet_vaerdi']}")
+        elif nu is not None and abs(nu - float(r['rettet_vaerdi'])) > 1e-9:
+            log.append(f"ADVARSEL rettelse ikke brugt for {r['stof']} {r['excel_by'].strip()}: arket har {nu}")
 stoffer = sorted(meas)
 plants = []
 for by, (pid, pby, navn, reg) in PLANTS.items():
