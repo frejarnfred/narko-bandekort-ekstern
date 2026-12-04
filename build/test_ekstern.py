@@ -4,8 +4,8 @@ import sys,json,os,re
 D=sys.argv[1]; L=lambda f:json.load(open(os.path.join(D,f),encoding='utf-8'))
 ALLOW={'anlaeg.json':{'anlaeg_id','navn','by','region_id','lat','lon','visning_lat','visning_lon'},
  'maalinger.json':{'anlaeg_id','stof','vaerdi','enhed'},
- 'regionstal.json':{'region_id','stof','median','min','max','antal_anlaeg','min_anlaeg_id','max_anlaeg_id'},
- 'anlaegsplacering.json':{'anlaeg_id','stof','rang','antal_i_region','top3_stoffer'},
+ 'regionstal.json':{'region_id','stof','min','max','antal_anlaeg','min_anlaeg_id','max_anlaeg_id'},
+ 'anlaegsplacering.json':{'anlaeg_id','stof','rang','antal_i_region'},
  'tekster.json':{'noegle','tekst'},'version.json':{'datadato','kodningsversion'}}
 fejl=[]
 for f,ok in ALLOW.items():

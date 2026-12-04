@@ -150,21 +150,15 @@ maalinger = [dict(anlaeg_id=pid, stof=s, vaerdi=v, enhed='mg/1.000 pers./døgn')
 regionstal, placering = [], []
 for rname, rid in REG.items():
     pids = [p for p in pr if pr[p] == rid]
-    med = {}
     for s in stoffer:
         vals = {p: meas[s][p] for p in pids}
         lo = min(vals, key=vals.get); hi = max(vals, key=vals.get)
-        med[s] = st.median(vals.values())
-        regionstal.append(dict(region_id=rid, stof=s, median=round(med[s], 2), min=vals[lo], max=vals[hi],
+        # Ingen regional median: anlæggenes værdier må ikke lægges sammen til et regionstal (besluttet 4/12-2026)
+        regionstal.append(dict(region_id=rid, stof=s, min=vals[lo], max=vals[hi],
                                antal_anlaeg=len(pids), min_anlaeg_id=lo, max_anlaeg_id=hi))
         ordered = sorted(pids, key=lambda p: -vals[p])
         for p in pids:
             placering.append(dict(anlaeg_id=p, stof=s, rang=ordered.index(p)+1, antal_i_region=len(pids)))
-    for p in pids:  # top 3: højest i forhold til regionens median (til godkendelse)
-        ratio = {s: meas[s][p] / med[s] for s in stoffer if med[s] > 0}
-        top3 = sorted(ratio, key=ratio.get, reverse=True)[:3]
-        for row in placering:
-            if row['anlaeg_id'] == p: row['top3_stoffer'] = top3
 
 # --- GeoJSON med antal og trin
 geo = json.load(open(GEO, encoding='utf-8'))

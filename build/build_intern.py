@@ -80,11 +80,6 @@ for r in list(wb['grupperinger'].iter_rows(values_only=True))[1:]:
         regs, _ = regioner_for(r[0])
         noter.append(dict(by=r[0].strip(), anlaeg=(r[1] or '').strip(), tekst=str(r[5]).strip(), regioner=sorted(regs)))
 
-# --- Regionens top 3 stoffer (højeste regionale median)
-top3 = {}
-for rt in B['regionstal']:
-    top3.setdefault(RID2NAVN[rt['region_id']], []).append((rt['median'], rt['stof']))
-top3 = {k: [s for _, s in sorted(v, reverse=True)[:3]] for k, v in top3.items()}
 
 metode = [dict(emne=r[0], tekst=r[1]) for r in list(wb['NR metode'].iter_rows(values_only=True))[1:] if r[0]]
 
@@ -104,7 +99,7 @@ for r in csv.DictReader(open(rel_fil, encoding='utf-8'), delimiter=';'):
             print(f'ADVARSEL relationer.csv: kilde {i} er ikke kodet med både {a} og {b} ({k["grupper"]})')
     relationer.append(dict(a=a, b=b, type=r['type'].strip(), kilder=ids, note=r['note'].strip()))
 
-ud = dict(relationer=relationer, grupper=grupper, kilder=list(kilder.values()), region_top3=top3, metode=metode,
+ud = dict(relationer=relationer, grupper=grupper, kilder=list(kilder.values()), metode=metode,
           region_grupper={k: sorted(v, key=str.lower) for k, v in B['regs_groups'].items()})
 with open(os.path.join(OUT, 'intern.json'), 'w', encoding='utf-8') as fh:
     json.dump(ud, fh, ensure_ascii=False, separators=(',', ':'))

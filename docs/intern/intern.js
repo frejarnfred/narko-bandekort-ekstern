@@ -27,8 +27,7 @@ function boks(n,reg,box){
  box.querySelectorAll('[data-grp]').forEach(li=>li.classList.toggle('valgt',li.dataset.grp===n));
  box.querySelector('#grp-boks').innerHTML=`<div class="grp-boks"><h4>${esc(n)}</h4>
   <dl><dt>Omtaler (nationalt)</dt><dd>${g.omtaler}</dd><dt>Narkorelaterede</dt><dd>${g.narko}</dd>
-  <dt>Narkorelevans (nationalt)</dt><dd>${pct(g.narkorelevans)}</dd><dt>Datastyrke</dt><dd>${g.datastyrke}</dd>
-  <dt>Top 3 stoffer i regionen</dt><dd>${(d.region_top3[reg]||[]).join(', ')}</dd></dl>
+  <dt>Narkorelevans (nationalt)</dt><dd>${pct(g.narkorelevans)}</dd><dt>Datastyrke</dt><dd>${g.datastyrke}</dd></dl>
   ${(()=>{const l=d.relationer.filter(r=>r.a===n||r.b===n);const k=l.filter(r=>r.type==='konflikt').map(r=>r.a===n?r.b:r.a),a=l.filter(r=>r.type!=='konflikt').map(r=>r.a===n?r.b:r.a);
    return l.length?`<dl>${k.length?`<dt>I konflikt med</dt><dd>${k.map(esc).join(', ')}</dd>`:''}${a.length?`<dt>Allierede/støtte</dt><dd>${a.map(esc).join(', ')}</dd>`:''}</dl>`:''})()}
   <button class="rydt" data-profil="${esc(n)}">Åbn profil</button> · <button class="rydt" data-kilder="${esc(n)}" data-reg="${esc(reg)}">Kilder i regionen</button></div>`;
