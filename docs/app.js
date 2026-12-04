@@ -166,7 +166,10 @@ $('om-tekst').innerHTML=`<section class="om-lag"><h3>Spildevandsdata</h3>
  <p class="kilde"><b>Kilde:</b> Lindholst, C., Andersen, C.U. og Sørensen, L.K. 2025. <em>National kortlægning af rusmidler i spildevand fra danske byer.</em> Aarhus Universitet, Institut for Retsmedicin.</p></section>
  <section class="om-lag"><h3>Kortlægning af rocker- og bandegrupperinger</h3>
  <p>${T('grupperinger_forklaring')}</p>
- <p class="kilde"><b>Kilde:</b> Det Kriminologiske Observatoriums kodning af nyhedsdækning.</p></section>
+ <p class="note"><b>Note:</b> Kortlægningen bygger på en kvalitativ gennemgang af danske nyhedsartikler fundet i Retriever via Københavns Universitet. Søgningen omfatter artikler fra 1. januar 2024 til 15. september 2026, hvor ordet “bande” indgår, i danske medier under kategorien “kriminalitet og retfærdighed”. Perioden følger Aarhus Universitets spildevandsmålinger, som begynder i 2024. Af 3.590 artikler beskriver 307 banderelaterede hændelser i Danmark. Udvælgelsen bygger på den beskrevne hændelse, så flere mediers dækning af samme hændelse kun indgår én gang.</p>
+ <p class="note">Kun anerkendte danske rocker- og bandegrupperinger samt personer med formodet tilhørsforhold er medtaget. Kriminelle familier, uorganiserede kriminelle grupper og udenlandske grupperinger er udeladt med én undtagelse. Grupperinger, der har skiftet navn, er registreret under deres nuværende navn. For hver hændelse er sted, gruppering og publiceringsdato registreret. Hændelserne omfatter bl.a. tilstedeværelse, konflikter, sammenstød, retsforfølgelse og drab.</p>
+ <p class="note">En grupperings tilstedeværelse er ikke det samme som stofbrug eller distribution, og kortet kan ikke vise, at bandeaktivitet forårsager et højere stofbrug, eller at stofferne distribueres af grupperingerne.</p>
+ <p class="kilde"><b>Kilde:</b> Det Kriminologiske Observatorium, Københavns Universitet. Kodning af nyhedsdækning i Retriever 2024–2026.</p></section>
  <section class="om-lag"><h3>Læsning af kortet</h3>
  <p>${T('fortolkning')}</p>
  <p>Bornholm er ikke vist på kortet, da der hverken er spildevandsmålinger eller omtalte grupperinger derfra. Øen indgår fortsat i Region Hovedstaden.</p></section>
