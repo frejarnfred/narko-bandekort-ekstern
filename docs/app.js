@@ -170,6 +170,8 @@ $('om-tekst').innerHTML=`<section class="om-lag"><h3>Spildevandsdata</h3>
  <section class="om-lag"><h3>Læsning af kortet</h3>
  <p>${T('fortolkning')}</p>
  <p>Bornholm er ikke vist på kortet, da der hverken er spildevandsmålinger eller omtalte grupperinger derfra. Øen indgår fortsat i Region Hovedstaden.</p></section>
+ <section class="om-lag tak"><h3>Tak</h3>
+ <p>Det Kriminologiske Observatorium takker Institut for Retsmedicin – Retskemisk, Aarhus Universitet, for tilladelse til at anvende data fra den nationale kortlægning af rusmidler i spildevand fra danske byer.</p></section>
  <p class="fodnote">Datadato: ${ver.datadato}. Version: ${ver.kodningsversion}.</p>`;
 $('om-knap').onclick=()=>$('om').showModal();
 
